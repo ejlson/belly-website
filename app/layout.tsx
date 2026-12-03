@@ -1,0 +1,64 @@
+import type { Metadata, Viewport } from "next";
+import { Newsreader } from "next/font/google";
+import { MotionConfig } from "motion/react";
+import type { ReactNode } from "react";
+import { BookingProvider } from "@/components/Booking";
+import Cursor from "@/components/Cursor";
+import Footer from "@/components/Footer";
+import Loader from "@/components/Loader";
+import { INTRO_KEY } from "@/lib/intro";
+import Nav from "@/components/Nav";
+import SmoothScroll from "@/components/SmoothScroll";
+import { site } from "@/lib/site";
+import "./globals.css";
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.bellylondon.com"),
+  title: { default: "Belly Bistro — Kentish Town, London", template: "%s — Belly Bistro" },
+  description: site.description,
+  openGraph: { title: "Belly Bistro", description: site.description, images: ["/img/belly-hero-poster.jpg"] },
+};
+
+export const viewport: Viewport = { themeColor: "#fdfbf6" };
+
+/**
+ * Decides before first paint whether the intro plays: once per browser session, never for
+ * reduced motion. Runs inline so the loader never flashes for someone who has seen it.
+ */
+const introScript = `(function(){try{var d=document.documentElement;var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.intro=(r||sessionStorage.getItem('${INTRO_KEY}'))?'done':'play'}catch(e){document.documentElement.dataset.intro='done'}})();`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en-GB" className={newsreader.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        {/* Without JavaScript nothing would ever reveal: show everything and drop the loader. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}.loader{display:none!important}`}</style>
+        </noscript>
+      </head>
+      <body>
+        <MotionConfig reducedMotion="user">
+          <BookingProvider>
+            {/* Inside the provider so it goes inert with the page while the booking panel is open. */}
+            <a href="#main" className="sr-only">Skip to content</a>
+            <SmoothScroll />
+            <Loader />
+            <Nav />
+            <main id="main">{children}</main>
+            <Footer />
+            <Cursor />
+          </BookingProvider>
+        </MotionConfig>
+      </body>
+    </html>
+  );
+}
