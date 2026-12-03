@@ -1,14 +1,17 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { film, img, loaderPhotos } from "@/lib/site";
+import { galleryPhotos, loaderPhotos, photo } from "@/lib/photos";
+import { film, img } from "@/lib/site";
 
 const publicDir = join(__dirname, "..", "public");
 
 const paths: [string, string][] = [
   ...Object.entries(img).map(([k, p]): [string, string] => [`img.${k}`, p]),
   ["film", film],
-  ...loaderPhotos.map((p, i): [string, string] => [`loaderPhotos[${i}]`, p]),
+  ...Object.entries(photo).map(([k, p]): [string, string] => [`photo.${k}`, p.src]),
+  ...loaderPhotos.map((p, i): [string, string] => [`loaderPhotos[${i}]`, p.src]),
+  ...galleryPhotos.map((p, i): [string, string] => [`galleryPhotos[${i}]`, p.src]),
 ];
 
 describe("referenced assets exist under public/", () => {

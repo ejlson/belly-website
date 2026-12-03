@@ -2,6 +2,7 @@ import HeroPair from "@/components/HeroPair";
 import MenusIndex from "@/components/MenusIndex";
 import { Reveal, RevealImage, Words } from "@/components/Reveal";
 import { ReserveButton } from "@/components/ReserveButton";
+import { photo, pic } from "@/lib/photos";
 import { img, site } from "@/lib/site";
 
 export default function Home() {
@@ -30,8 +31,8 @@ export default function Home() {
 
       {/* Image pair */}
       <section className="pair" aria-label="The kitchen" style={{ paddingLeft: "var(--inset)", paddingRight: "var(--inset)" }}>
-        <RevealImage src={img.saltsteak} alt="The chef salting a steak at the pass" parallax={6} />
-        <RevealImage src={img.kinilaw} alt="Ikijime trout kinilaw" parallax={10} delay={0.12} />
+        <RevealImage {...pic(photo.kitchenLeft)} parallax={6} />
+        <RevealImage {...pic(photo.kitchenRight)} parallax={10} delay={0.12} />
       </section>
 
       <Reveal className="dot" style={{ paddingTop: 180 }}>
@@ -53,8 +54,7 @@ export default function Home() {
             </Reveal>
           </div>
           <RevealImage
-            src={img.caldereta}
-            alt="Seafood caldereta with clams, mussels and squid"
+            {...pic(photo.menusPhoto)}
             ratio="2 / 3"
             parallax={8}
             style={{ gridColumn: "8 / span 4", marginTop: 120 }}
@@ -68,15 +68,13 @@ export default function Home() {
         <img className="collage__ghost" src={img.logo} alt="" aria-hidden="true" style={{ transform: "translateX(-50%)" }} />
         <div className="grid12" style={{ position: "relative" }}>
           <RevealImage
-            src={img.room}
-            alt="The dining room under the chandelier, white tablecloths and red candles"
+            {...pic(photo.collageLarge)}
             ratio="3 / 2"
             parallax={6}
             style={{ gridColumn: "2 / span 7" }}
           />
           <RevealImage
-            src={img.martini}
-            alt="A coconut espresso martini at the bar"
+            {...pic(photo.collageSmall)}
             parallax={12}
             className="float"
             style={{ gridColumn: "8 / span 4", marginTop: 360, zIndex: 2 }}
@@ -120,7 +118,7 @@ export default function Home() {
           </p>
           <p className="cap muted" style={{ margin: "24px 0 0", display: "flex", alignItems: "center", gap: 12 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img.michelin} alt="" aria-hidden="true" width={28} height={28} />
+            <img src={photo.michelin.src} alt="" aria-hidden="true" height={28} width={Math.round((28 * photo.michelin.width) / photo.michelin.height)} />
             Michelin Selected 2026 · The Infatuation, Best New Restaurants 2025
           </p>
         </Reveal>

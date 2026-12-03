@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { img, site } from "@/lib/site";
+import { photo } from "@/lib/photos";
+import { site } from "@/lib/site";
 import { ease } from "@/lib/motion";
 import { getLenis } from "./SmoothScroll";
 
@@ -86,7 +87,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
                 {site.phone}
               </p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.bar} alt="The bar at Belly, lined with wine bottles" />
+              <img src={photo.bookingPhoto.src} alt={photo.bookingPhoto.alt} style={{ objectPosition: photo.bookingPhoto.focus }} />
             </motion.aside>
           </>
         )}

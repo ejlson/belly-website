@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { photo } from "@/lib/photos";
 import { film, img } from "@/lib/site";
 
 const root = join(__dirname, "..");
@@ -153,21 +154,18 @@ describe("hero pair: markup contract", () => {
     expect(pair).toMatch(/^\s*["']use client["']/);
   });
 
-  it("uses img.kinilaw and img.martini, and site.address, from @/lib/site", () => {
-    expect(pair).toMatch(/import\s*\{[^}]*\bimg\b[^}]*\bsite\b[^}]*\}\s*from\s*["']@\/lib\/site["']/);
-    expect(pair).toMatch(/src:\s*img\.kinilaw\b/);
-    expect(pair).toMatch(/src:\s*img\.martini\b/);
-    expect(pair.indexOf("img.kinilaw")).toBeLessThan(pair.indexOf("img.martini")); // left, then right
-    expect(img.kinilaw).toBeTruthy();
-    expect(img.martini).toBeTruthy();
+  it("shows photo.heroLeft then photo.heroRight from @/lib/photos, and site.address from @/lib/site", () => {
+    expect(pair).toMatch(/import\s*\{[^}]*\bphoto\b[^}]*\}\s*from\s*["']@\/lib\/photos["']/);
+    expect(pair).toMatch(/import\s*\{[^}]*\bsite\b[^}]*\}\s*from\s*["']@\/lib\/site["']/);
+    expect(pair.indexOf("photo.heroLeft")).toBeGreaterThan(-1);
+    expect(pair.indexOf("photo.heroLeft")).toBeLessThan(pair.indexOf("photo.heroRight")); // left, then right
     for (const k of ["line1", "city", "postcode"]) expect(pair).toMatch(new RegExp(`\\{site\\.address\\.${k}\\}`));
   });
 
-  it("every photo has non-empty alt text", () => {
-    const alts = [...pair.matchAll(/alt:\s*"([^"]*)"/g)].map((m) => m[1]);
-    expect(alts).toHaveLength(2);
-    for (const a of alts) expect(a.trim()).not.toBe("");
+  it("every photo has non-empty alt text and keeps the editor's hotspot in view", () => {
+    for (const p of [photo.heroLeft, photo.heroRight]) expect(p.alt.trim()).not.toBe("");
     expect(pair).toMatch(/alt=\{p\.alt\}/);
+    expect(pair).toMatch(/objectPosition:\s*p\.focus/);
   });
 
   it("has one h1, sr-only, referenced by the section's aria-labelledby", () => {

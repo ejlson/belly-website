@@ -9,6 +9,7 @@ import Loader from "@/components/Loader";
 import { INTRO_KEY } from "@/lib/intro";
 import Nav from "@/components/Nav";
 import SmoothScroll from "@/components/SmoothScroll";
+import { photo } from "@/lib/photos";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.bellylondon.com"),
   title: { default: "Belly Bistro — Kentish Town, London", template: "%s — Belly Bistro" },
   description: site.description,
-  openGraph: { title: "Belly Bistro", description: site.description, images: ["/img/belly-hero-poster.jpg"] },
+  openGraph: { title: "Belly Bistro", description: site.description, images: [{ url: photo.shareImage.src, width: photo.shareImage.width, height: photo.shareImage.height }] },
 };
 
 export const viewport: Viewport = { themeColor: "#fdfbf6" };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import CountUp from "@/components/CountUp";
 import { Reveal, RevealImage } from "@/components/Reveal";
 import { drinks, food, type Dish } from "@/lib/menu";
+import { photo, pic } from "@/lib/photos";
 import { img } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -62,8 +63,8 @@ export default function MenuPage() {
       ))}
 
       <section className="pair" aria-label="From the kitchen" style={{ padding: "40px var(--inset) 160px" }}>
-        <RevealImage src={img.scallops} alt="Scallops on the shell" parallax={8} />
-        <RevealImage src={img.caldereta} alt="Seafood caldereta" parallax={8} delay={0.12} />
+        <RevealImage {...pic(photo.menuLeft)} parallax={8} />
+        <RevealImage {...pic(photo.menuRight)} parallax={8} delay={0.12} />
       </section>
 
       <section id="drinks" className="menu-sec centred" aria-labelledby="drinks-h">
@@ -88,7 +89,7 @@ export default function MenuPage() {
 
       <section id="wine" className="pad" aria-labelledby="wine-h" style={{ padding: "40px var(--gutter) 160px" }}>
         <div className="grid12" style={{ alignItems: "center" }}>
-          <RevealImage src={img.wine} alt="Tasting red wine at Belly" parallax={8} style={{ gridColumn: "2 / span 4" }} />
+          <RevealImage {...pic(photo.winePhoto)} parallax={8} style={{ gridColumn: "2 / span 4" }} />
           <div style={{ gridColumn: "7 / span 5", display: "flex", flexDirection: "column", gap: 24 }}>
             <Reveal>
               <h2 id="wine-h" className="cap" style={{ margin: 0, fontWeight: 400 }}>Wine</h2>

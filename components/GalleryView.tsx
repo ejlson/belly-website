@@ -232,7 +232,7 @@ function GalleryItem({
               transition={{ duration: dur.slow + 0.3, ease, delay }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt={p.alt} loading="lazy" />
+              <img src={p.src} alt={p.alt} loading="lazy" style={{ objectPosition: p.focus }} />
             </motion.div>
           </motion.div>
           <motion.figcaption

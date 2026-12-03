@@ -1,6 +1,6 @@
-import { img } from "./site";
+import { galleryPhotos, type GalleryKind, type GalleryPic } from "./photos";
 
-export type GalleryKind = "Room" | "Kitchen" | "Plates" | "Bar";
+export type { GalleryKind };
 
 export type Photo = {
   /** Frame number, shown as "01". */
@@ -9,7 +9,9 @@ export type Photo = {
   kind: GalleryKind;
   src: string;
   alt: string;
-  /** Width ÷ height of the photograph as shot. */
+  /** The editor's hotspot as a CSS object-position. */
+  focus: string;
+  /** Width ÷ height of the frame: the photograph as shot, kept within MIN_RATIO–MAX_RATIO. */
   ratio: number;
   /**
    * Where it sits in the collage, in % of the collage's width:
@@ -18,27 +20,88 @@ export type Photo = {
   at: { left: number; top: number; width: number };
 };
 
-const L = 3 / 2;
-const P = 2 / 3;
-
-/** Thirteen photographs, in reading order. Placement follows Gallery 3 on the design canvas. */
-export const photos: Photo[] = [
-  { n: "01", title: "The room", kind: "Room", src: img.room, ratio: L, alt: "The dining room under the chandelier, white tablecloths and red candles", at: { left: 6, top: 0, width: 44 } },
-  { n: "02", title: "Coconut espresso martini", kind: "Bar", src: img.martini, ratio: P, alt: "A coconut espresso martini at the bar", at: { left: 62, top: 9.7, width: 23 } },
-  { n: "03", title: "Ikijime trout kinilaw", kind: "Plates", src: img.kinilaw, ratio: P, alt: "Ikijime trout kinilaw in coconut milk and cane vinegar", at: { left: 30, top: 38.9, width: 21 } },
-  { n: "04", title: "The open grill", kind: "Kitchen", src: img.cooking, ratio: L, alt: "Cooking over the open grill", at: { left: 58, top: 48.6, width: 36 } },
-  { n: "05", title: "Omar Shah, founder", kind: "Kitchen", src: img.omar, ratio: P, alt: "Omar Shah, founder of Belly, in a white shirt and a black and white striped apron", at: { left: 3, top: 61.1, width: 19 } },
-  { n: "06", title: "Scallops on the shell", kind: "Plates", src: img.scallops, ratio: L, alt: "Scallops on the shell", at: { left: 34, top: 81.9, width: 33 } },
-  { n: "07", title: "Seafood caldereta", kind: "Plates", src: img.caldereta, ratio: P, alt: "Seafood caldereta with clams, mussels and squid", at: { left: 75, top: 90.3, width: 19 } },
-  { n: "08", title: "Steak tartare, rösti", kind: "Plates", src: img.tartare, ratio: L, alt: "Steak tartare on potato rosti", at: { left: 9, top: 113.9, width: 30 } },
-  { n: "09", title: "Salt, then fire", kind: "Kitchen", src: img.saltsteak, ratio: P, alt: "The chef salting a steak at the pass", at: { left: 47, top: 123.6, width: 21 } },
-  { n: "10", title: "The bar", kind: "Bar", src: img.bar, ratio: L, alt: "The bar at Belly, lined with wine bottles", at: { left: 64, top: 150, width: 31 } },
-  { n: "11", title: "Sliced beef", kind: "Plates", src: img.tenderloin, ratio: P, alt: "Sliced beef with sauce on a white tablecloth", at: { left: 20, top: 156.9, width: 18 } },
-  { n: "12", title: "Fish of the day", kind: "Plates", src: img.fish, ratio: L, alt: "Grilled fish of the day", at: { left: 43, top: 181.9, width: 27 } },
-  { n: "13", title: "A glass of red", kind: "Bar", src: img.wine, ratio: P, alt: "Tasting red wine at the bar", at: { left: 80, top: 181.9, width: 15 } },
+/*
+ * The collage is laid out from however many photos the editor lists (6–40 in the Studio).
+ *
+ * Each photo takes the next of these thirteen slots, in turn: the left edge and size of the
+ * hand-placed collage this replaces (Gallery 3 on the design canvas). A photo keeps its slot's
+ * area whatever its shape, so a portrait in a landscape slot is narrower and taller. It then
+ * drops to just below every earlier photo it would touch, plus room for a caption, and at least
+ * a little below the photo before it, so the collage reads top to bottom in list order and no
+ * two photos ever overlap.
+ */
+const SLOTS: { left: number; width: number; ratio: number }[] = [
+  { left: 6, width: 44, ratio: 3 / 2 },
+  { left: 62, width: 23, ratio: 2 / 3 },
+  { left: 30, width: 21, ratio: 2 / 3 },
+  { left: 58, width: 36, ratio: 3 / 2 },
+  { left: 3, width: 19, ratio: 2 / 3 },
+  { left: 34, width: 33, ratio: 3 / 2 },
+  { left: 75, width: 19, ratio: 2 / 3 },
+  { left: 9, width: 30, ratio: 3 / 2 },
+  { left: 47, width: 21, ratio: 2 / 3 },
+  { left: 64, width: 31, ratio: 3 / 2 },
+  { left: 20, width: 18, ratio: 2 / 3 },
+  { left: 43, width: 27, ratio: 3 / 2 },
+  { left: 80, width: 15, ratio: 2 / 3 },
 ];
 
-/** How far down the collage reaches, in cqw: the lowest photo's bottom edge plus room for its caption. */
-export const collageHeight = Math.ceil(
-  Math.max(...photos.map((p) => p.at.top + p.at.width / p.ratio)) + 6,
-);
+/** Very tall or very wide photos are framed within these shapes (object-fit: cover crops the rest). */
+export const MIN_RATIO = 0.55;
+export const MAX_RATIO = 1.9;
+/** Edges the collage keeps clear, in %. */
+const EDGE = 2;
+/** Below a photo before the next one in its way: room for the caption. */
+const GAP = 8;
+/** The least each photo sits below the one before it. */
+const STEP = 6;
+/** Room under the lowest photo for its caption. */
+const CAPTION = 6;
+
+const round = (v: number) => Math.round(v * 10) / 10;
+/** A shape that is no shape (0, negative or NaN, from a hand-edited snapshot) is framed square rather than breaking the collage. */
+const clampRatio = (r: number) => (r > 0 ? Math.min(MAX_RATIO, Math.max(MIN_RATIO, r)) : 1);
+
+/** Places photos of these shapes (width ÷ height), in order. */
+export function layout(ratios: number[]): Photo["at"][] {
+  const placed: { x0: number; x1: number; top: number; bottom: number }[] = [];
+  return ratios.map((raw, i) => {
+    const ratio = clampRatio(raw);
+    const slot = SLOTS[i % SLOTS.length];
+    // Same area as the slot's own photo: area = width² ÷ ratio.
+    const width = round(Math.min(100 - 2 * EDGE, Math.sqrt((slot.width ** 2 / slot.ratio) * ratio)));
+    const left = round(Math.min(100 - EDGE - width, Math.max(EDGE, slot.left)));
+    const x0 = left;
+    const x1 = left + width;
+    const prev = placed[placed.length - 1];
+    let top = prev ? prev.top + STEP : 0;
+    for (const p of placed) if (p.x0 < x1 && x0 < p.x1) top = Math.max(top, p.bottom + GAP);
+    top = Math.ceil(top * 10) / 10;
+    placed.push({ x0, x1, top, bottom: top + width / ratio });
+    return { left, top, width };
+  });
+}
+
+const frameRatio = (p: Pick<GalleryPic, "width" | "height">) => clampRatio(p.width / p.height);
+
+/** The gallery, in the order the editor listed it. */
+export const photos: Photo[] = (() => {
+  const ratios = galleryPhotos.map(frameRatio);
+  const at = layout(ratios);
+  return galleryPhotos.map((p, i) => ({
+    n: String(i + 1).padStart(2, "0"),
+    title: p.title,
+    kind: p.kind,
+    src: p.src,
+    alt: p.alt,
+    focus: p.focus,
+    ratio: ratios[i],
+    at: at[i],
+  }));
+})();
+
+/** How far down a collage reaches, in cqw: its lowest photo's bottom edge plus room for that caption. */
+export const heightOf = (placed: { ratio: number; at: Photo["at"] }[]) =>
+  Math.ceil(Math.max(0, ...placed.map((p) => p.at.top + p.at.width / p.ratio)) + CAPTION);
+
+export const collageHeight = heightOf(photos);

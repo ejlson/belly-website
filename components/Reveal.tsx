@@ -102,6 +102,7 @@ export function Words({
 export function RevealImage({
   src,
   alt,
+  focus,
   ratio = "4 / 5",
   parallax = 0,
   className,
@@ -110,6 +111,8 @@ export function RevealImage({
 }: {
   src: string;
   alt: string;
+  /** CSS object-position: the editor's hotspot (lib/photos.ts), kept in view as the frame crops. */
+  focus?: string;
   ratio?: string;
   parallax?: number;
   className?: string;
@@ -137,12 +140,13 @@ export function RevealImage({
         src={src}
         alt={alt}
         loading="lazy"
-        style={
-          parallax
+        style={{
+          objectPosition: focus,
+          ...(parallax
             ? // Taller than the frame by 2×parallax, centred, so the drift never shows an edge.
               { position: "absolute", left: 0, width: "100%", top: `${-parallax}%`, height: `${100 + parallax * 2}%`, y: reduced ? 0 : y }
-            : { height: "100%" }
-        }
+            : { height: "100%" }),
+        }}
         initial={{ scale: 1.15 }}
         whileInView={{ scale: 1 }}
         viewport={inView}

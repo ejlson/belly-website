@@ -14,5 +14,49 @@
     ],
     "query": "*[_type == \"menu\" && _id in $ids]{ \"id\": _id, restaurant, title, sections[]{ title, items[]{ name, price, description, dietary, hide } } }",
     "snapshot": "lib/menu.snapshot.json"
+  },
+  "photos": {
+    "id": "bellyPhotos",
+    "snapshot": "lib/photos.snapshot.json",
+    "spots": [
+      "heroLeft",
+      "heroRight",
+      "kitchenLeft",
+      "kitchenRight",
+      "menusPhoto",
+      "previewFood",
+      "previewDrinks",
+      "previewWine",
+      "collageLarge",
+      "collageSmall",
+      "menuLeft",
+      "menuRight",
+      "winePhoto",
+      "founder",
+      "storySecond",
+      "bookingPhoto",
+      "michelin",
+      "shareImage"
+    ],
+    "decorative": [
+      "previewFood",
+      "previewDrinks",
+      "previewWine",
+      "shareImage"
+    ],
+    "galleryKinds": [
+      "Room",
+      "Kitchen",
+      "Plates",
+      "Bar"
+    ],
+    "loader": {
+      "min": 4,
+      "max": 10
+    },
+    "gallery": {
+      "min": 6,
+      "max": 40
+    }
   }
 }
