@@ -9,7 +9,8 @@
  * hotspot as a CSS object-position; frames crop with object-fit: cover, so
  * set it on the <img> and the chosen point stays in view at every size.
  *
- * The logos, the hero film and its poster stay in public/img (lib/site.ts).
+ * Only the film hero's poster stays in public/img and its film in public/video
+ * (lib/site.ts); the logo is live text (components/Wordmark.tsx).
  */
 import snapshot from "./photos.snapshot.json";
 
