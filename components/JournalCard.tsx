@@ -19,7 +19,7 @@ export default function JournalCard({
       <RevealImage src={post.img} alt="" ratio={ratio} delay={delay} />
       <Reveal delay={delay + 0.1} className="jcard__text">
         <span className="jcard__meta">
-          {post.cat} · <time dateTime={post.date}>{formatDate(post.date)}</time>
+          {post.label} · <time dateTime={post.date}>{formatDate(post.date)}</time>
         </span>
         <h3 className="jcard__title">{post.title}</h3>
         {dek ? <p className="jcard__dek">{post.dek}</p> : null}

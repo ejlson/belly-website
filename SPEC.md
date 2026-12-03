@@ -54,13 +54,15 @@ Built from canvas page "Journal (blog) — five options": the listing follows **
 | Area | Decision |
 |---|---|
 | Routes | `/journal/` listing; `/journal/<slug>/` one static page per post (`generateStaticParams`, no dynamic params). |
-| Content | All posts live in `lib/journal.ts` (title, category, ISO date, dek, photo, body paragraphs, optional pull quote and photo pair). No CMS. |
+| Content | From the Maginhawa Group's shared Sanity CMS (project `xts9qlfm`, Studio at maginhawa.sanity.studio): every published `post` tagged "belly". `scripts/pull-cms.mjs` (run by `npm run build`, or `npm run pull-cms`) writes `lib/journal.snapshot.json` and photos into `public/cms/`; both are committed. `SKIP_CMS_PULL=1 npm run build` builds from the committed snapshot. Same arrangement as Bintang and BUNSO. |
 | Listing | Newest post is the lead (21:9 photo, big title); the rest sit in a three-across grid (one column on phones). |
-| Post page | Back link, category and date, big title, dek, 16:9 photo; body in the middle columns with "Filed under" in the margin; optional photo pair; Book / See the menu; three more posts. |
+| Post page | Back link, label and date, big title, dek (the CMS summary), 16:9 photo; body in the middle columns with "Filed under" (or "Featured in" for press) in the margin; Book / See the menu; three more posts. Our own posts print their full text (paragraphs, subheadings, lists, pull quotes, photos, YouTube links). Press and link posts print the summary and link out to the article; we never copy it. |
 | Nav & footer | "Journal" added after Gallery in the nav and in the footer's page list. |
 | Motion | Same as the rest of the site: `Reveal`, `Words`, `RevealImage`; hover zoom on card photos. |
 
 ### Open content items (Journal)
-- The eight posts are stand-ins. Only these are real: Michelin Selected 2026 (30.01.2026), the new menu of 6.11.26, the drinks list of 29.04.26, and the dishes and photos. Other dates are made up.
-- Post bodies beyond the first paragraph or two are placeholders written in [square brackets].
-- No writer or photographer credits yet (the Article artboard shows them; add a field when there are names).
+- All 12 Belly posts in Sanity are press coverage, so for now the Journal is a press page. Belly's own stories (kind "Our own post", ticked Belly) will appear with full pages on the next build.
+- None of the 12 main photos has a screen-reader description in Sanity, so they render as decorative (`alt=""`). Add one in the Studio.
+- Two press posts share 12.12.2025 (Hot Dinners, Square Meal); they keep the CMS order.
+- The old stand-in posts (kinilaw, steak, caldereta and so on) were removed. They are in git history (commit 61f6a66) if they should be entered in Sanity.
+- The home page's press list (`lib/press.ts`) is still hard-coded and not from Sanity.

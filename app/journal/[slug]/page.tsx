@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import JournalCard from "@/components/JournalCard";
 import { ReserveButton } from "@/components/ReserveButton";
 import { Reveal, RevealImage, Words } from "@/components/Reveal";
-import { formatDate, getPost, morePosts, posts } from "@/lib/journal";
+import { type Block, formatDate, getPost, morePosts, posts } from "@/lib/journal";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,7 +29,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const post = getPost((await params).slug);
   if (!post) notFound();
-  const [first, second, ...after] = post.body;
 
   return (
     <>
@@ -41,7 +40,7 @@ export default async function PostPage({ params }: Props) {
           </Reveal>
           <Reveal delay={0.05}>
             <p className="muted" style={{ margin: 0, fontSize: 15 }}>
-              {post.cat} · <time dateTime={post.date}>{formatDate(post.date)}</time>
+              {post.label} · <time dateTime={post.date}>{formatDate(post.date)}</time>
             </p>
           </Reveal>
           <Words as="h1" text={post.title} className="post-head__title" />
@@ -54,32 +53,33 @@ export default async function PostPage({ params }: Props) {
           <RevealImage src={post.img} alt={post.alt} ratio="16 / 9" parallax={6} />
         </figure>
 
-        {/* Body, with "Filed under" in the margin */}
+        {/* Body, with "Filed under" (or, for press, the publication) in the margin */}
         <div className="pad grid12" style={{ paddingTop: 96 }}>
           <Reveal style={{ gridColumn: "1 / span 3" }} className="post-aside">
-            <span className="cap muted">Filed under</span>
-            <span>{post.cat}</span>
+            <span className="cap muted">{post.kind === "press" ? "Featured in" : "Filed under"}</span>
+            <span>{post.label}</span>
           </Reveal>
           <Reveal delay={0.1} style={{ gridColumn: "4 / span 6" }} className="post-body">
-            <p>{first}</p>
-            {second ? <p>{second}</p> : null}
-            {post.pull ? (
-              <p className="post-pull">
-                <span aria-hidden="true" style={{ color: "var(--red)" }}>( . )</span> {post.pull}
+            {groupLists(post.body).map((b, i) =>
+              Array.isArray(b) ? (
+                b[0].list === "number" ? (
+                  <ol key={i} className="post-list">{b.map((li, j) => <li key={j}>{li.text}</li>)}</ol>
+                ) : (
+                  <ul key={i} className="post-list">{b.map((li, j) => <li key={j}>{li.text}</li>)}</ul>
+                )
+              ) : (
+                <BodyBlock key={i} block={b} />
+              ),
+            )}
+            {post.link ? (
+              <p>
+                <a href={post.link.href} className="ul" target="_blank" rel="noopener noreferrer">
+                  {post.link.text} <span aria-hidden="true">↗</span>
+                </a>
               </p>
             ) : null}
-            {after.map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
           </Reveal>
         </div>
-
-        {post.pair ? (
-          <div className="pair post-pair" style={{ padding: "96px var(--inset) 0" }}>
-            <RevealImage src={post.pair[0].src} alt={post.pair[0].alt} parallax={6} />
-            <RevealImage src={post.pair[1].src} alt={post.pair[1].alt} parallax={10} delay={0.12} className="post-pair__low" />
-          </div>
-        ) : null}
 
         {/* Book line */}
         <section className="pad centred" aria-label="Book" style={{ paddingTop: 140 }}>
@@ -108,4 +108,53 @@ export default async function PostPage({ params }: Props) {
       </section>
     </>
   );
+}
+
+type ListItem = Extract<Block, { t: "li" }>;
+
+/** Runs of list items of the same kind become one list; everything else stays a block. */
+function groupLists(body: Block[]): (Block | ListItem[])[] {
+  const out: (Block | ListItem[])[] = [];
+  for (const b of body) {
+    const last = out[out.length - 1];
+    if (b.t !== "li") out.push(b);
+    else if (Array.isArray(last) && last[0].list === b.list) last.push(b);
+    else out.push([b]);
+  }
+  return out;
+}
+
+/** One block of a post's text, as the CMS stores it (lib/journal.ts). */
+function BodyBlock({ block: b }: { block: Block }) {
+  switch (b.t) {
+    case "p":
+      return <p>{b.text}</p>;
+    case "h":
+      return <h2 className="post-sub">{b.text}</h2>;
+    case "li":
+      return null; // grouped into <ul>/<ol> by groupLists
+    case "pull":
+      return (
+        <p className="post-pull">
+          <span aria-hidden="true" style={{ color: "var(--red)" }}>( . )</span> {b.text}
+          {b.who ? <span className="post-pull__who muted">{b.who}</span> : null}
+        </p>
+      );
+    case "img":
+      return (
+        <figure className="post-fig">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export, images ship as-is */}
+          <img src={b.src} alt={b.alt} width={b.width} height={b.height} loading="lazy" />
+          {b.caption ? <figcaption className="muted">{b.caption}</figcaption> : null}
+        </figure>
+      );
+    case "video":
+      return (
+        <p>
+          <a href={`https://www.youtube.com/watch?v=${b.id}`} className="ul" target="_blank" rel="noopener noreferrer">
+            {b.title} <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      );
+  }
 }
