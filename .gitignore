@@ -6,3 +6,9 @@ next-env.d.ts
 .DS_Store
 .env*
 !.env.example
+
+# Left behind if a CMS pull is interrupted (scripts/pull-cms.mjs)
+*.partial
+*.old
+public/cms.partial/
+public/cms.old/

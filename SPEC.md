@@ -77,3 +77,18 @@ The food and drinks menus moved into the shared Sanity CMS (Studio: Menus → Be
 | Adapter | `lib/menu.ts` turns the snapshot into `food` and `drinks` sections. Prices: one figure, or empty for a market price ("see the board"). Marks: the Studio's Vegetarian → (V), Vegan → (VG). |
 | Page | The section links come from the food headings; anchors are made from the heading (`#small-plates`, `#large-plates`, `#sides`), kept unique and never `#drinks` or `#wine`. The first drinks section leads; the rest sit two across. |
 | Stays in code | The photos, the wine paragraph (no published wine list), and the allergen and service-charge note. |
+
+## Site photos from the CMS, added 3 Dec 2026
+Every photo on the site now comes from one document in the shared Studio, **Belly – site photos** (`bellyPhotos`; schema in `studio-maginhawa-group/schemaTypes/bellyPhotos.ts`, see its `SPEC-belly-photos.md`). The film hero's film and poster (`HeroSentence`, not on a page today) stay in `public/img` and `public/video`; the logo is live text (`Wordmark`).
+
+| Area | Decision |
+|---|---|
+| Spots | One field per place on a page, not per photo (`lib/photos.ts` `SPOTS`, `cms.photos.spots` in `lib/cms.json`). Changing one never changes another. |
+| Crop | Each photo is saved as shot, or as the editor cropped it. The hotspot becomes a CSS `object-position` (`focus`); every frame crops with `object-fit: cover`, so the chosen point stays in view at every screen size. |
+| Sizes | Photos 1600 wide (WebP). Loader photos cut to its 2:3 frame around the hotspot, 640 tall. MICHELIN badge a 256px PNG. Link preview cut to 1200×630 around the hotspot, a JPEG on the paper colour. |
+| Gallery | Any list of 6–40. `lib/gallery.ts` `layout()` places each photo in the next of the old collage's thirteen slots (same left edge and area, whatever its shape), just below every earlier photo it would touch, so nothing overlaps. Today's 13 photos land close to the hand-placed design. |
+| Pull | `scripts/pull-cms.mjs` checks the whole document (`checkPhotos`) before anything is downloaded, then writes `lib/photos.snapshot.json` in the same swap as the Journal. A missing spot, description, or a list outside its limits stops the build. |
+| Decorative | The menus-list previews and the link preview carry no description. |
+
+### Open items (site photos)
+- A publish doesn't rebuild the site until Belly is deployed with a Cloudflare deploy hook (`HOOK_BELLY` on the relay), and `bellyPhotos` is in the Sanity webhook's filter.

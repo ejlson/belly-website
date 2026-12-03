@@ -3,13 +3,13 @@
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
-import { img } from "@/lib/site";
+import { photo } from "@/lib/photos";
 import { ease } from "@/lib/motion";
 
 const items = [
-  { label: "Food", href: "/menu/", src: img.caldereta, alt: "Seafood caldereta" },
-  { label: "Drinks", href: "/menu/#drinks", src: img.martini, alt: "A coconut espresso martini" },
-  { label: "Wine", href: "/menu/#wine", src: img.wine, alt: "Tasting red wine at the bar" },
+  { label: "Food", href: "/menu/", pic: photo.previewFood },
+  { label: "Drinks", href: "/menu/#drinks", pic: photo.previewDrinks },
+  { label: "Wine", href: "/menu/#wine", pic: photo.previewWine },
 ];
 
 /** "Our menus" as three big links; on a mouse, a photo of each follows the pointer while you hover. */
@@ -51,8 +51,9 @@ export default function MenusIndex() {
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.img
-                key={items[active].src}
-                src={items[active].src}
+                key={active}
+                src={items[active].pic.src}
+                style={{ objectPosition: items[active].pic.focus }}
                 alt=""
                 initial={{ y: "100%" }}
                 animate={{ y: "0%" }}

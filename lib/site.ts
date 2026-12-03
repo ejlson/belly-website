@@ -19,28 +19,12 @@ export const site = {
   lunch: "Lunch on Saturday and Sunday, 12:00 — 14:30",
 } as const;
 
-/** Every image lives in public/img; one map so components never hard-code paths. */
+/**
+ * The film hero's poster (HeroSentence, not on a page today). Every photo
+ * comes from the CMS: see lib/photos.ts. The logo is live text (Wordmark).
+ */
 export const img = {
-  michelin: "/img/michelin.png",
   poster: "/img/belly-hero-poster.jpg",
-  bar: "/img/bar.jpg",
-  caldereta: "/img/caldereta.jpg",
-  cooking: "/img/cooking.jpg",
-  fish: "/img/fish.jpg",
-  kinilaw: "/img/kinilaw.jpg",
-  martini: "/img/martini.jpg",
-  omar: "/img/omar.jpg",
-  room: "/img/room.jpg",
-  saltsteak: "/img/saltsteak.jpg",
-  scallops: "/img/scallops.jpg",
-  tartare: "/img/tartare.jpg",
-  tenderloin: "/img/tenderloin.jpg",
-  wine: "/img/wine.jpg",
 } as const;
 
 export const film = "/video/belly-hero.mp4";
-
-/** Small (426×640) copies the first-visit loader flicks through, in order; full-size files would cost ~2MB up front. */
-export const loaderPhotos = ["kinilaw", "scallops", "caldereta", "tartare", "saltsteak", "tenderloin", "martini"].map(
-  (n) => `/img/loader/${n}.jpg`,
-);

@@ -4,14 +4,15 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { INTRO_EVENT } from "@/lib/intro";
 import { dur, ease } from "@/lib/motion";
-import { img, site } from "@/lib/site";
+import { photo } from "@/lib/photos";
+import { site } from "@/lib/site";
 import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 import { introFinished } from "./Loader";
 
 /** The two photographs, left then right. On phones only the first shows. */
 const PHOTOS = [
-  { src: img.kinilaw, alt: "Ikijime trout kinilaw" },
-  { src: img.martini, alt: "A coconut espresso martini at the bar" },
+  photo.heroLeft,
+  photo.heroRight,
 ] as const;
 
 /**
@@ -66,7 +67,7 @@ export default function HeroPair() {
       <div className="hpair__photos">
         {PHOTOS.map((p, i) => (
           <motion.div
-            key={p.src}
+            key={i}
             className="hpair__photo"
             data-reveal=""
             initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
@@ -76,6 +77,7 @@ export default function HeroPair() {
             <motion.img
               src={p.src}
               alt={p.alt}
+              style={{ objectPosition: p.focus }}
               // The second photo is hidden on phones; lazy keeps them from downloading it.
               fetchPriority={i === 0 ? "high" : "auto"}
               loading={i === 0 ? undefined : "lazy"}

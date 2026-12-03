@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Gallery",
-  description: "Photographs from Belly Bistro, Kentish Town: the dining room, the open grill, kinilaw, scallops, caldereta and the bar.",
+  description: "Photographs from Belly Bistro, Kentish Town: the dining room, the kitchen, the plates and the bar.",
 };
 
 export default function GalleryPage() {

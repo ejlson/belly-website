@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Reveal, RevealImage, Words } from "@/components/Reveal";
 import Wordmark from "@/components/Wordmark";
 import { press } from "@/lib/press";
-import { img } from "@/lib/site";
+import { photo, pic } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "Story",
@@ -47,11 +47,11 @@ export default function StoryPage() {
       {/* Pair: founder + cellar */}
       <section className="pair" aria-label="People" style={{ padding: "0 var(--inset) 40px" }}>
         <figure style={{ margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-          <RevealImage src={img.omar} alt="Omar Shah, founder of Belly, in a white shirt and a striped apron" parallax={6} />
+          <RevealImage {...pic(photo.founder)} parallax={6} />
           <figcaption style={{ fontSize: 14 }}>Omar Shah, founder</figcaption>
         </figure>
         <figure style={{ margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-          <RevealImage src={img.wine} alt="Tasting red wine at the bar" parallax={10} delay={0.12} />
+          <RevealImage {...pic(photo.storySecond)} parallax={10} delay={0.12} />
           <figcaption style={{ fontSize: 14 }}>Tasting the list</figcaption>
         </figure>
       </section>
@@ -81,7 +81,7 @@ export default function StoryPage() {
           <Reveal style={{ gridColumn: "1 / span 3", display: "flex", flexDirection: "column", gap: 16 }}>
             <h2 id="press-h" className="cap" style={{ margin: 0, fontWeight: 400, paddingTop: 6 }}>Press</h2>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img.michelin} alt="MICHELIN Selected Restaurant 2026" width={56} height={56} />
+            <img src={photo.michelin.src} alt={photo.michelin.alt} height={56} width={Math.round((56 * photo.michelin.width) / photo.michelin.height)} />
           </Reveal>
           <ol style={{ gridColumn: "4 / span 8", listStyle: "none", margin: 0, padding: 0, borderTop: "1px solid rgba(35,31,32,.25)" }}>
             {press.map((p, i) => (

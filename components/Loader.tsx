@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
 import { ease, easeInOut } from "@/lib/motion";
-import { loaderPhotos } from "@/lib/site";
+import { loaderPhotos } from "@/lib/photos";
 
 /** True once the intro has finished, or when it was never going to play. */
 export function introFinished(): boolean {
@@ -103,17 +103,18 @@ export default function Loader() {
             animate={logo ? { opacity: 0, scale: 0.96 } : shown.length ? { opacity: 1, scale: 1 } : undefined}
             transition={{ duration: logo ? 0.45 : 0.6, ease }}
           >
-            {playing && loaderPhotos.map((src, i) => (
+            {playing && loaderPhotos.map((p, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                key={src}
+                key={`${i}-${p.src}`}
                 ref={(el) => {
                   photos.current[i] = el;
                 }}
-                src={src}
+                src={p.src}
                 alt=""
-                width={426}
-                height={640}
+                width={p.width}
+                height={p.height}
+                style={{ objectPosition: p.focus }}
                 className="loader__photo"
                 data-on={shown.includes(i) ? "" : undefined}
               />
