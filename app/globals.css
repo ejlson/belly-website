@@ -259,11 +259,12 @@ html[data-intro="done"] .loader { display: none; }
 .gal--sheet .gal__box { aspect-ratio: 4 / 5; }
 /* Hover: each icon moves its own pieces. The grid's tiles shrink in a ripple from the top-left;
    the collage's pieces drift apart. Transitions, not keyframes, so leaving mid-way eases back. */
-.gal-switch__btn rect { transform-box: fill-box; transform-origin: center; transition: scale 0.35s var(--ease), translate 0.35s var(--ease); }
+.gal-switch__btn rect { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; stroke-width: 1.333px; /* = 1.6 units at 20px, now in screen px */ transition: scale 0.35s var(--ease), translate 0.35s var(--ease); }
+/* Only the button you can switch to reacts; the selected one does nothing on click. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .gal-switch__btn svg[data-icon="sheet"] rect { transition-delay: calc(var(--i) * 25ms); }
-  .gal-switch__btn:hover svg[data-icon="sheet"] rect { scale: 0.8; }
-  .gal-switch__btn:hover svg[data-icon="collage"] rect { translate: calc(var(--dx) * 1px) calc(var(--dy) * 1px); }
+  .gal-switch__btn:not([aria-pressed="true"]):hover svg[data-icon="sheet"] rect { scale: 0.8; }
+  .gal-switch__btn:not([aria-pressed="true"]):hover svg[data-icon="collage"] rect { translate: calc(var(--dx) * 1.4px) calc(var(--dy) * 1.4px); }
 }
 .gal--sheet .gal__kind { color: var(--muted); }
 
