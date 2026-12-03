@@ -37,7 +37,6 @@ export default function MenuPage() {
           <img src={img.logo} alt="" aria-hidden="true" style={{ width: 220, height: "auto" }} />
           <span className="dot" aria-hidden="true">( . )</span>
           <h1 id="menu-h" style={{ margin: 0, font: "inherit" }}>Menu</h1>
-          <p className="muted" style={{ margin: 0, fontSize: 15 }}>6 November 2026 · prices in pounds</p>
           <nav aria-label="Menu sections" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 24px", fontSize: 15 }}>
             <a className="ul" href="#small">Small plates</a>
             <a className="ul" href="#large">Large plates</a>
