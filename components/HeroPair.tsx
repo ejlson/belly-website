@@ -99,9 +99,10 @@ export default function HeroPair() {
         animate={shown ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: dur.base, ease, delay: 0.7 }}
       >
-        {site.address.line1}, {site.address.city} {site.address.postcode}
-        <span className="hpair__sep" aria-hidden="true">·</span>
-        <span>Michelin Selected 2026</span>
+        <span className="hpair__chip">
+          {site.address.line1}, {site.address.city} {site.address.postcode}
+        </span>
+        <span className="hpair__chip">Michelin Selected 2026</span>
       </motion.p>
       {/* The red mark sits alone in the bottom right, where the booking badge waits off the hero. */}
       <motion.span

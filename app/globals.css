@@ -48,8 +48,25 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ul { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .pad { padding-left: var(--gutter); padding-right: var(--gutter); }
 .grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
-.dot { display: block; text-align: center; color: var(--red); font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: 0.04em; }
+.dot { display: block; text-align: center; color: var(--red); font-size: 30px; line-height: 1; letter-spacing: 0.04em; }
+/* Every ( . ) is set in Gertie, the BELLY wordmark's face, so the mark reads as part of the logo. */
+.dot, .pdot, .hpair__mark, .hero__mark, .badge__mark {
+  font-family: "gertie", var(--serif); font-weight: 900 !important; font-style: normal; font-synthesis: none;
+}
 .mask { overflow: hidden; }
+
+/* The BELLY wordmark (components/Wordmark.tsx): live text in Gertie, sized by --wm. The box is the
+   old 900×224 logo PNG's (letters centred, same margins), so every layout around it stays put.
+   Gertie's caps are 0.7em tall and BELLY's ink is 3.73em wide, so --wm / 4 fills the box like the PNG.
+   Registered so a change in --wm can transition. Not --w: the gallery collage uses that as a percentage. */
+@property --wm { syntax: "<length>"; inherits: false; initial-value: 92px; }
+.wordmark {
+  display: flex; align-items: center; justify-content: center;
+  width: var(--wm); aspect-ratio: 900 / 224;
+  font-family: "gertie", var(--serif); font-weight: 900; font-style: normal; font-synthesis: none;
+  font-size: calc(var(--wm) / 4); line-height: 0.7; letter-spacing: 0; white-space: nowrap;
+  color: var(--red); user-select: none;
+}
 
 /* ── Nav ─────────────────────────────────────────── */
 /* No paper behind it. The words are white in difference mode: ink on paper, paper over photos
@@ -70,8 +87,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    only: a clicked link keeps focus across client navigation and would pin the nav on screen. */
 .nav[data-hidden="true"]:not(:has(:focus-visible)) :is(.nav__logo, .nav__links) { translate: 0 -100%; }
 .nav__logo { left: var(--gutter); display: block; line-height: 0; }
-.nav__logo img { display: block; width: 92px; height: auto; transition: opacity 0.3s, width 0.5s var(--ease); }
-.nav__logo:hover img { opacity: 0.75; }
+.nav__logo .wordmark { --wm: 92px; transition: opacity 0.3s, --wm 0.5s var(--ease); }
+.nav__logo:hover .wordmark { opacity: 0.75; }
 .nav__links {
   right: var(--gutter);
   display: flex; align-items: center; flex-wrap: nowrap; gap: 0 28px; font-size: 16px;
@@ -88,14 +105,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nav__book { gap: 10px; white-space: nowrap; flex-shrink: 0; }
 /* Phones: the corner ( . ) badge books a table, so the nav keeps just the logo and four words. */
 @media (max-width: 600px) {
-  .nav__logo img { width: 76px; }
+  .nav__logo .wordmark { --wm: 76px; }
   .nav__links { gap: 0 18px; }
   .nav__book { display: none !important; }
 }
 /* The smallest phones (320–380px): four words only fit beside the logo a size down. */
 @media (max-width: 380px) {
   .nav { gap: 12px; }
-  .nav__logo img { width: 64px; }
+  .nav__logo .wordmark { --wm: 64px; }
   .nav__links { gap: 0 12px; font-size: 15px; }
 }
 .nav__book span { display: inline-block; transition: transform 0.5s var(--ease); }
@@ -149,8 +166,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hpair__dim { position: absolute; inset: 0; background: rgba(20, 16, 14, 0.28); }
 /* Bottom left, stopping short of the red ( . ) in the bottom-right corner. */
 .hpair__meta {
-  position: absolute; left: var(--gutter); right: calc(var(--gutter) + 72px); bottom: 28px; margin: 0;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; letter-spacing: 0.12em; line-height: 1.5;
+  position: absolute; left: var(--gutter); right: calc(var(--gutter) + 72px); bottom: 24px; margin: 0;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px;
+}
+/* Each item a solid red label, like a printed tag: white caps, even padding, no seams. */
+.hpair__chip {
+  display: inline-block; padding: 7px 10px 6px; background: var(--red); color: #fff;
+  font-size: 12px; letter-spacing: 0.14em; line-height: 1; white-space: nowrap;
 }
 /* Over the hero photos the nav's page links are plain white, not blended (the blend comes out a
    muddy grey on light photos). The logo is untouched and stays red. A soft shadow keeps the white
@@ -160,22 +182,21 @@ html[data-nav-over-hero] .nav__links { mix-blend-mode: normal; color: #fff; text
    they scroll away. --lw is its width; the logo is 4:1, so padding-top keeps its middle on the
    links' middle (36px). Phones get what fits beside the four words (64px at 320 wide). */
 html[data-nav-over-hero] .nav__logo { --lw: clamp(92px, 24vw, 200px); padding-top: calc(36px - var(--lw) / 8); padding-bottom: 0; }
-html[data-nav-over-hero] .nav__logo img { width: var(--lw); }
+html[data-nav-over-hero] .nav__logo .wordmark { --wm: var(--lw); }
 @media (max-width: 600px) {
   html[data-nav-over-hero] .nav__logo { --lw: clamp(64px, calc(100vw - 263px), 112px); }
 }
-.hpair__meta { text-shadow: 0 0 14px rgba(20, 16, 14, 0.35); }
 /* If the scripts never arrive (a stale page after a redeploy), Motion's hidden starting styles
    would leave the first screen an empty dark box. Animations outrank inline styles, so this shows
    it anyway; by 7s the real reveal has long finished (loader ~3.7s + reveal ~2s) at the same values. */
 .hpair [data-reveal] { animation: hpair-failsafe 0.01s linear 7s forwards; }
 @keyframes hpair-failsafe { to { clip-path: none; opacity: 1; transform: none; } }
-.hpair__mark { position: absolute; right: var(--gutter); bottom: 26px; color: var(--red); font-size: 22px; font-weight: 500; letter-spacing: 0.04em; line-height: 1; }
+.hpair__mark { position: absolute; right: var(--gutter); bottom: 24px; color: var(--red); font-size: 22px; letter-spacing: 0.04em; line-height: 1; }
 @media (max-width: 760px) {
   .hpair__photos { grid-template-columns: minmax(0, 1fr); }
-  .hpair__photo + .hpair__photo, .hpair__sep { display: none; }
-  .hpair__meta { right: calc(var(--gutter) + 56px); }
-  .hpair__meta > span:last-child { flex-basis: 100%; }
+  .hpair__photo + .hpair__photo { display: none; }
+  .hpair__meta { right: calc(var(--gutter) + 56px); flex-direction: column; }
+  .hpair__chip { white-space: normal; }
 }
 
 
@@ -204,8 +225,9 @@ html[data-nav-over-hero] .nav__logo img { width: var(--lw); }
 .menus__preview img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ── Collage ─────────────────────────────────────── */
-.collage { position: relative; padding-top: 180px; overflow: hidden; }
-.collage__ghost { position: absolute; left: 50%; top: 260px; width: 110%; max-width: none; opacity: 0.07; pointer-events: none; }
+.collage { position: relative; padding-top: 180px; overflow: hidden; container-type: inline-size; }
+/* 110% of the section with its .pad gutters, as the image was (cqw is the content width). */
+.collage__ghost { position: absolute; left: 50%; top: 260px; --wm: calc(1.1 * (100cqw + 2 * var(--gutter))); opacity: 0.07; pointer-events: none; }
 
 /* ── Hours & reservations ───────────────────────── */
 .centred { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
@@ -233,9 +255,9 @@ html[data-nav-over-hero] .nav__logo img { width: var(--lw); }
 /* 28px tall hit area that still sits on the 18px line (mouse only; touch gets real spacing below). */
 .footer__list a, .footer__list button { display: inline-flex; align-items: center; min-height: 28px; margin: -5px 0; line-height: 18px; }
 .footer__list button:hover { color: var(--red); }
-/* The PNG has its own padding; pull it in so the letters sit on the bottom line and the left edge. */
+/* The wordmark's box keeps the old PNG's margins; pull it in so the letters sit on the bottom line and the left edge. */
 .footer__logo { grid-column: 1 / span 3; grid-row: 2; align-self: end; margin: 0 0 -7px -6px; line-height: 0; }
-.footer__logo img { display: block; width: 200px; height: auto; }
+.footer__logo .wordmark { --wm: 200px; }
 .footer__credit { grid-column: 10 / span 3; grid-row: 2; align-self: end; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .footer__credit p { margin: 0; }
 .footer__mark { display: block; flex: 0 0 48px; width: 48px; height: 32px; margin-bottom: 1px; color: var(--red); }
@@ -245,7 +267,7 @@ html[data-nav-over-hero] .nav__logo img { width: var(--lw); }
   .footer__col--pages { grid-column: 1; }
   .footer__col--contact { grid-column: 2; }
   .footer__logo { grid-column: 1 / -1; }
-  .footer__logo img { width: 150px; }
+  .footer__logo .wordmark { --wm: 150px; }
   .footer__credit { grid-column: 1 / -1; grid-row: 3; }
 }
 /* Touch: rows grow to the 28px target so taps never land on the neighbouring link. */
@@ -265,7 +287,7 @@ html[data-footer="in"] .badge { opacity: 0; visibility: hidden; }
 html[data-nav-over-hero] .badge { opacity: 0; visibility: hidden; }
 .badge__label { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); opacity: 0; transform: translateX(6px); transition: opacity 0.3s, transform 0.3s; }
 .badge:hover .badge__label, .badge:focus-visible .badge__label { opacity: 1; transform: none; }
-.badge__mark { font-size: 30px; font-weight: 500; line-height: 1; }
+.badge__mark { font-size: 30px; line-height: 1; }
 
 .panel-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(35, 31, 32, 0.35); }
 .panel {
@@ -293,7 +315,7 @@ html[data-intro="done"] .loader { display: none; }
   from { clip-path: inset(100% 0 0 0); transform: scale(1.08); }
   to { clip-path: inset(0 0 0 0); transform: none; }
 }
-.loader__logo { width: clamp(200px, 34vw, 480px); height: auto; }
+.loader__logo { --wm: clamp(200px, 34vw, 480px); }
 
 /* ── Menu page ───────────────────────────────────── */
 .menu-head { padding: 96px var(--gutter) 120px; }
@@ -332,8 +354,8 @@ html[data-intro="done"] .loader { display: none; }
 }
 
 .gal { position: relative; padding-bottom: 40px; container-type: inline-size; }
-.gal__ghost { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.gal__ghost img { position: sticky; top: 28vh; display: block; width: 100%; height: auto; margin-top: 120px; opacity: 0.08; }
+.gal__ghost { position: absolute; inset: 0; z-index: 0; pointer-events: none; container-type: inline-size; }
+.gal__ghost .wordmark { position: sticky; top: 28vh; --wm: 100cqw; margin-top: 120px; opacity: 0.08; }
 .gal__list { list-style: none; margin: 0; padding: 0; position: relative; z-index: 1; }
 .gal__fig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .gal__box { overflow: hidden; background: #f3eee6; }

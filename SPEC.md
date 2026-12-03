@@ -79,7 +79,7 @@ The food and drinks menus moved into the shared Sanity CMS (Studio: Menus → Be
 | Stays in code | The photos, the wine paragraph (no published wine list), and the allergen and service-charge note. |
 
 ## Site photos from the CMS, added 3 Dec 2026
-Every photo on the site now comes from one document in the shared Studio, **Belly – site photos** (`bellyPhotos`; schema in `studio-maginhawa-group/schemaTypes/bellyPhotos.ts`, see its `SPEC-belly-photos.md`). The logos, and the film hero's film and poster (`HeroSentence`, not on a page today), stay in `public/img` and `public/video`.
+Every photo on the site now comes from one document in the shared Studio, **Belly – site photos** (`bellyPhotos`; schema in `studio-maginhawa-group/schemaTypes/bellyPhotos.ts`, see its `SPEC-belly-photos.md`). The film hero's film and poster (`HeroSentence`, not on a page today) stay in `public/img` and `public/video`; the logo is live text (`Wordmark`).
 
 | Area | Decision |
 |---|---|

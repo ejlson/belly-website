@@ -20,12 +20,10 @@ export const site = {
 } as const;
 
 /**
- * The logos, and the film hero's film and poster (HeroSentence, not on a page
- * today). Every photo comes from the CMS: see lib/photos.ts.
+ * The film hero's poster (HeroSentence, not on a page today). Every photo
+ * comes from the CMS: see lib/photos.ts. The logo is live text (Wordmark).
  */
 export const img = {
-  logo: "/img/belly-logo.png",
-  logoWhite: "/img/belly-logo-white.png",
   poster: "/img/belly-hero-poster.jpg",
 } as const;
 

@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { INTRO_EVENT, INTRO_KEY } from "@/lib/intro";
 import { ease, easeInOut } from "@/lib/motion";
 import { loaderPhotos } from "@/lib/photos";
-import { img } from "@/lib/site";
 
 /** True once the intro has finished, or when it was never going to play. */
 export function introFinished(): boolean {
@@ -122,17 +121,17 @@ export default function Loader() {
             ))}
           </motion.div>
           {logo && (
-            <motion.img
-              src={img.logo}
-              alt=""
-              width={900}
-              height={224}
-              className="loader__logo"
+            <motion.span
+              aria-hidden="true"
+              translate="no"
+              className="wordmark loader__logo"
               initial={{ opacity: 0, y: 18, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -40 }}
               transition={{ duration: 0.7, ease }}
-            />
+            >
+              BELLY
+            </motion.span>
           )}
         </motion.div>
       )}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import CountUp from "@/components/CountUp";
 import { Reveal, RevealImage } from "@/components/Reveal";
+import Wordmark from "@/components/Wordmark";
 import { drinks, food, type Dish } from "@/lib/menu";
 import { photo, pic } from "@/lib/photos";
-import { img } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Menu",
@@ -36,8 +36,7 @@ export default function MenuPage() {
     <>
       <section className="menu-head centred" aria-labelledby="menu-h">
         <Reveal className="centred">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img.logo} alt="" aria-hidden="true" style={{ width: 220, height: "auto" }} />
+          <Wordmark width="220px" />
           <span className="dot" aria-hidden="true">( . )</span>
           <h1 id="menu-h" style={{ margin: 0, font: "inherit" }}>Menu</h1>
           <nav aria-label="Menu sections" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 24px", fontSize: 15 }}>

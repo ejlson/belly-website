@@ -136,7 +136,7 @@ function BodyBlock({ block: b }: { block: Block }) {
     case "pull":
       return (
         <p className="post-pull">
-          <span aria-hidden="true" style={{ color: "var(--red)" }}>( . )</span> {b.text}
+          <span className="pdot" aria-hidden="true" style={{ color: "var(--red)" }}>( . )</span> {b.text}
           {b.who ? <span className="post-pull__who muted">{b.who}</span> : null}
         </p>
       );

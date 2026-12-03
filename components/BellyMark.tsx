@@ -3,6 +3,19 @@
 import { useEffect, useRef } from "react";
 
 type Spring = { x: number; y: number; vx: number; vy: number };
+/*
+ * The glyphs are Gertie (the BELLY wordmark's face), laid out as the text "( . )" would set at SIZE
+ * inside the 300×200 box. Measured from Gertie 900: "( . )" advances 1.773em, so 169px fills 300 wide;
+ * the parens' ink is 0.918em tall with its middle 0.35em above the baseline, so a baseline of 159
+ * centres them on y=100. The period sits low, as it does in the text marks, with its middle at DOT_Y.
+ * PAREN_L/R are the parens' ink centres, which double as their wobble pivots.
+ */
+const SIZE = 169;
+const BASELINE = 159;
+const DOT_Y = 132;
+const PAREN_L = 34;
+const PAREN_R = 266;
+
 const spring = (): Spring => ({ x: 0, y: 0, vx: 0, vy: 0 });
 
 /** Under-damped spring step: overshoots and settles, which is what makes it jiggle. */
@@ -14,7 +27,7 @@ function step(p: Spring, tx: number, ty: number, k: number, damping: number) {
 }
 
 /**
- * The ( . ) mark drawn as a little belly. It breathes, and leans toward the cursor wherever
+ * The ( . ) mark, set in Gertie like the wordmark, as a little belly. It breathes, and leans toward the cursor wherever
  * it is on the page: the navel is soft and lags, the sides are firmer, so it wobbles.
  * Still for reduced motion; the loop only runs while the mark is on screen.
  */
@@ -71,10 +84,10 @@ export default function BellyMark({ wobble = 1, className }: { wobble?: number; 
       bodyRef.current?.setAttribute("transform", `translate(150 100) scale(${breathe}) translate(-150 -100)`);
       dotRef.current?.setAttribute(
         "transform",
-        `translate(${150 + D.x} ${100 + D.y}) rotate(${ang}) scale(${1 + sp} ${1 - sp * 0.5}) rotate(${-ang}) translate(-150 -100)`,
+        `translate(${150 + D.x} ${DOT_Y + D.y}) rotate(${ang}) scale(${1 + sp} ${1 - sp * 0.5}) rotate(${-ang}) translate(-150 ${-DOT_Y})`,
       );
-      leftRef.current?.setAttribute("transform", `translate(${L.x} ${L.y}) rotate(${L.x * 0.35} 70 100)`);
-      rightRef.current?.setAttribute("transform", `translate(${R.x} ${R.y}) rotate(${R.x * 0.35} 230 100)`);
+      leftRef.current?.setAttribute("transform", `translate(${L.x} ${L.y}) rotate(${L.x * 0.35} ${PAREN_L} 100)`);
+      rightRef.current?.setAttribute("transform", `translate(${R.x} ${R.y}) rotate(${R.x * 0.35} ${PAREN_R} 100)`);
       raf = visible ? requestAnimationFrame(tick) : 0;
     };
 
@@ -98,10 +111,10 @@ export default function BellyMark({ wobble = 1, className }: { wobble?: number; 
 
   return (
     <svg ref={svgRef} className={className} viewBox="0 0 300 200" fill="currentColor" aria-hidden="true" focusable="false" style={{ overflow: "visible" }}>
-      <g ref={bodyRef}>
-        <g ref={leftRef}><path d="M84 6 Q-22 100 84 194 L104 182 Q48 100 104 18 Z" /></g>
-        <g ref={dotRef}><circle cx="150" cy="100" r="26" /></g>
-        <g ref={rightRef}><path d="M216 6 Q322 100 216 194 L196 182 Q252 100 196 18 Z" /></g>
+      <g ref={bodyRef} style={{ font: `900 ${SIZE}px gertie, var(--serif)` }} textAnchor="middle">
+        <g ref={leftRef}><text x={PAREN_L} y={BASELINE}>(</text></g>
+        <g ref={dotRef}><text x={150} y={BASELINE}>.</text></g>
+        <g ref={rightRef}><text x={PAREN_R} y={BASELINE}>)</text></g>
       </g>
     </svg>
   );

@@ -185,22 +185,23 @@ describe("hero pair: markup contract", () => {
     const mark = rulesFor(".hpair__mark").join("\n");
     expect(mark).toMatch(/position:\s*absolute/);
     expect(mark).toMatch(/right:\s*var\(--gutter\)/);
-    expect(pair).toMatch(/className="hpair__sep" aria-hidden="true"/);
-    expect(pair).toContain("Michelin Selected 2026");
+    expect(meta.match(/className="hpair__chip"/g)).toHaveLength(2);
+    expect(meta).toContain("Michelin Selected 2026");
+    expect(rulesFor(".hpair__chip").join("\n")).toMatch(/background:\s*var\(--red\)/);
     expect(rulesFor(".hpair__mark").join("\n")).toMatch(/color:\s*var\(--red\)/);
     expect(pair).toMatch(/className="hpair__dim" aria-hidden="true"/);
   });
 
   it("every hpair* class it uses is styled in app/globals.css", () => {
     const used = [...new Set([...pair.matchAll(/className="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => c.startsWith("hpair")))];
-    expect(used.sort()).toEqual(["hpair", "hpair__dim", "hpair__mark", "hpair__meta", "hpair__photo", "hpair__photos", "hpair__sep"]);
+    expect(used.sort()).toEqual(["hpair", "hpair__chip", "hpair__dim", "hpair__mark", "hpair__meta", "hpair__photo", "hpair__photos"]);
     for (const c of used) expect(css, `.${c}`).toMatch(new RegExp(`\\.${c}(?![\\w-])[^{]*\\{`));
   });
 
-  it("the small-screen block shows one photo and hides the separator", () => {
+  it("the small-screen block shows one photo and stacks the chips", () => {
     const small = css.slice(css.indexOf("@media (max-width: 760px)"));
     expect(small).toMatch(/\.hpair__photo \+ \.hpair__photo[^{]*\{\s*display:\s*none/);
-    expect(small).toMatch(/\.hpair__sep[^{]*\{\s*display:\s*none/);
+    expect(small).toMatch(/\.hpair__meta[^{]*\{[^}]*flex-direction:\s*column/);
   });
 });
 
@@ -243,14 +244,16 @@ describe("hero pair: nav-over-hero flag", () => {
     expect(links).toMatch(/color:\s*#fff\b/);
     // The logo grows over the hero but stays red: no colour, filter or blend on it under the flag.
     const logo = flagged.filter((r) => /nav__logo/.test(r));
-    expect(logo.some((r) => /\.nav__logo img\s*\{[^}]*width:\s*var\(--lw\)/.test(r))).toBe(true);
+    expect(logo.some((r) => /\.nav__logo \.wordmark\s*\{[^}]*--wm:\s*var\(--lw\)/.test(r))).toBe(true);
     for (const r of logo) expect(r, r).not.toMatch(/(^|[;{\s])(color|filter|mix-blend-mode|opacity)\s*:/);
   });
 
   it("the bigger hero logo is sized for phones too, and eases back when the flag goes", () => {
-    const small = css.slice(css.indexOf("html[data-nav-over-hero] .nav__logo img"));
+    const small = css.slice(css.indexOf("html[data-nav-over-hero] .nav__logo .wordmark"));
     expect(small).toMatch(/@media \(max-width: 600px\)\s*\{\s*html\[data-nav-over-hero\] \.nav__logo\s*\{\s*--lw:/);
-    expect(css).toMatch(/\.nav__logo img\s*\{[^}]*transition:[^}]*width/);
+    expect(css).toMatch(/\.nav__logo \.wordmark\s*\{[^}]*transition:[^}]*--wm\b/);
+    // --wm only eases if it is registered as a length.
+    expect(css).toMatch(/@property --wm\s*\{[^}]*syntax:\s*"<length>"/);
   });
 
   it("the default (unflagged) nav links keep the difference blend", () => {
