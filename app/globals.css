@@ -176,7 +176,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .footer__list a, .footer__list button { margin: 0; }
 }
 
-/* ── Badge, panel, cursor, loader, curtain ──────── */
+/* ── Badge, panel, cursor, loader ───────────────── */
 .badge {
   position: fixed; right: var(--gutter); bottom: 20px; z-index: 45;
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; color: var(--red);
@@ -206,7 +206,6 @@ html[data-footer="in"] .badge { opacity: 0; visibility: hidden; }
 html[data-intro="done"] .loader { display: none; }
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--paper); cursor: pointer; }
 .loader__mark { color: var(--red); font-weight: 300; font-size: clamp(96px, 18vw, 260px); line-height: 1; }
-.curtain { position: fixed; inset: 0; z-index: 95; background: var(--red); pointer-events: none; }
 
 /* ── Menu page ───────────────────────────────────── */
 .menu-head { padding: 96px var(--gutter) 120px; }
