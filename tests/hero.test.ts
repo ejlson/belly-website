@@ -187,22 +187,23 @@ describe("hero pair: markup contract", () => {
     const mark = rulesFor(".hpair__mark").join("\n");
     expect(mark).toMatch(/position:\s*absolute/);
     expect(mark).toMatch(/right:\s*var\(--gutter\)/);
-    expect(pair).toMatch(/className="hpair__sep" aria-hidden="true"/);
-    expect(pair).toContain("Michelin Selected 2026");
+    expect(meta.match(/className="hpair__chip"/g)).toHaveLength(2);
+    expect(meta).toContain("Michelin Selected 2026");
+    expect(rulesFor(".hpair__chip").join("\n")).toMatch(/background:\s*var\(--red\)/);
     expect(rulesFor(".hpair__mark").join("\n")).toMatch(/color:\s*var\(--red\)/);
     expect(pair).toMatch(/className="hpair__dim" aria-hidden="true"/);
   });
 
   it("every hpair* class it uses is styled in app/globals.css", () => {
     const used = [...new Set([...pair.matchAll(/className="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => c.startsWith("hpair")))];
-    expect(used.sort()).toEqual(["hpair", "hpair__dim", "hpair__mark", "hpair__meta", "hpair__photo", "hpair__photos", "hpair__sep"]);
+    expect(used.sort()).toEqual(["hpair", "hpair__chip", "hpair__dim", "hpair__mark", "hpair__meta", "hpair__photo", "hpair__photos"]);
     for (const c of used) expect(css, `.${c}`).toMatch(new RegExp(`\\.${c}(?![\\w-])[^{]*\\{`));
   });
 
-  it("the small-screen block shows one photo and hides the separator", () => {
+  it("the small-screen block shows one photo and stacks the chips", () => {
     const small = css.slice(css.indexOf("@media (max-width: 760px)"));
     expect(small).toMatch(/\.hpair__photo \+ \.hpair__photo[^{]*\{\s*display:\s*none/);
-    expect(small).toMatch(/\.hpair__sep[^{]*\{\s*display:\s*none/);
+    expect(small).toMatch(/\.hpair__meta[^{]*\{[^}]*flex-direction:\s*column/);
   });
 });
 

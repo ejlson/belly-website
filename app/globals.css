@@ -48,7 +48,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ul { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .pad { padding-left: var(--gutter); padding-right: var(--gutter); }
 .grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
-.dot { display: block; text-align: center; color: var(--red); font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: 0.04em; }
+.dot { display: block; text-align: center; color: var(--red); font-size: 30px; line-height: 1; letter-spacing: 0.04em; }
+/* Every ( . ) is set in Gertie, the BELLY wordmark's face, so the mark reads as part of the logo. */
+.dot, .pdot, .hpair__mark, .hero__mark, .badge__mark {
+  font-family: "gertie", var(--serif); font-weight: 900 !important; font-style: normal; font-synthesis: none;
+}
 .mask { overflow: hidden; }
 
 /* The BELLY wordmark (components/Wordmark.tsx): live text in Gertie, sized by --wm. The box is the
@@ -162,8 +166,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hpair__dim { position: absolute; inset: 0; background: rgba(20, 16, 14, 0.28); }
 /* Bottom left, stopping short of the red ( . ) in the bottom-right corner. */
 .hpair__meta {
-  position: absolute; left: var(--gutter); right: calc(var(--gutter) + 72px); bottom: 28px; margin: 0;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; letter-spacing: 0.12em; line-height: 1.5;
+  position: absolute; left: var(--gutter); right: calc(var(--gutter) + 72px); bottom: 24px; margin: 0;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px;
+}
+/* Each item a solid red label, like a printed tag: white caps, even padding, no seams. */
+.hpair__chip {
+  display: inline-block; padding: 7px 10px 6px; background: var(--red); color: #fff;
+  font-size: 12px; letter-spacing: 0.14em; line-height: 1; white-space: nowrap;
 }
 /* Over the hero photos the nav's page links are plain white, not blended (the blend comes out a
    muddy grey on light photos). The logo is untouched and stays red. A soft shadow keeps the white
@@ -177,18 +186,17 @@ html[data-nav-over-hero] .nav__logo .wordmark { --wm: var(--lw); }
 @media (max-width: 600px) {
   html[data-nav-over-hero] .nav__logo { --lw: clamp(64px, calc(100vw - 263px), 112px); }
 }
-.hpair__meta { text-shadow: 0 0 14px rgba(20, 16, 14, 0.35); }
 /* If the scripts never arrive (a stale page after a redeploy), Motion's hidden starting styles
    would leave the first screen an empty dark box. Animations outrank inline styles, so this shows
    it anyway; by 7s the real reveal has long finished (loader ~3.7s + reveal ~2s) at the same values. */
 .hpair [data-reveal] { animation: hpair-failsafe 0.01s linear 7s forwards; }
 @keyframes hpair-failsafe { to { clip-path: none; opacity: 1; transform: none; } }
-.hpair__mark { position: absolute; right: var(--gutter); bottom: 26px; color: var(--red); font-size: 22px; font-weight: 500; letter-spacing: 0.04em; line-height: 1; }
+.hpair__mark { position: absolute; right: var(--gutter); bottom: 24px; color: var(--red); font-size: 22px; letter-spacing: 0.04em; line-height: 1; }
 @media (max-width: 760px) {
   .hpair__photos { grid-template-columns: minmax(0, 1fr); }
-  .hpair__photo + .hpair__photo, .hpair__sep { display: none; }
-  .hpair__meta { right: calc(var(--gutter) + 56px); }
-  .hpair__meta > span:last-child { flex-basis: 100%; }
+  .hpair__photo + .hpair__photo { display: none; }
+  .hpair__meta { right: calc(var(--gutter) + 56px); flex-direction: column; }
+  .hpair__chip { white-space: normal; }
 }
 
 
@@ -279,7 +287,7 @@ html[data-footer="in"] .badge { opacity: 0; visibility: hidden; }
 html[data-nav-over-hero] .badge { opacity: 0; visibility: hidden; }
 .badge__label { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); opacity: 0; transform: translateX(6px); transition: opacity 0.3s, transform 0.3s; }
 .badge:hover .badge__label, .badge:focus-visible .badge__label { opacity: 1; transform: none; }
-.badge__mark { font-size: 30px; font-weight: 500; line-height: 1; }
+.badge__mark { font-size: 30px; line-height: 1; }
 
 .panel-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(35, 31, 32, 0.35); }
 .panel {

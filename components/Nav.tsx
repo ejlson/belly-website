@@ -40,7 +40,7 @@ export default function Nav() {
           </Link>
         ))}
         <button type="button" className="nav__book" onClick={open}>
-          Book <span aria-hidden="true">( . )</span>
+          Book <span className="pdot" aria-hidden="true">( . )</span>
         </button>
       </nav>
     </header>
