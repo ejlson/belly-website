@@ -71,7 +71,7 @@ const itemVariants = (reduced: boolean): Variants => ({
 });
 
 /**
- * The thirteen photographs, two ways, opening on the contact sheet. "Collage" scatters them off-grid over the faded
+ * The gallery photographs (6–40, chosen in the CMS), two ways, opening on the contact sheet. "Collage" scatters them off-grid over the faded
  * wordmark (Gallery 3 on the canvas); "Contact sheet" lines them up as equal frames
  * (Gallery 4). Switching dissolves one layout into the other.
  */
