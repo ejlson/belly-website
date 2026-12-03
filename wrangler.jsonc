@@ -1,0 +1,21 @@
+// Static site on Cloudflare Workers: `npm run build` writes out/ (next.config.mjs has
+// `output: "export"`), `wrangler deploy` uploads it. No Worker code runs.
+//
+// This file must exist. Without it, `wrangler deploy` auto-detects Next.js and runs the
+// OpenNext adapter, which expects a server build (.next/standalone) and fails on a static
+// export with ENOENT .../pages-manifest.json.
+//
+// The build command is a dashboard setting, not a key here:
+// Settings → Build → Build command: `npm run build`.
+//
+// Unknown paths get out/404.html with a 404 status (never the home page).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "belly-website",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
