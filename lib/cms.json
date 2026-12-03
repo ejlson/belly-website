@@ -6,5 +6,13 @@
   "query": "*[_type == \"post\" && $site in restaurants && defined(slug.current) && defined(image.asset)] | order(date desc, _createdAt desc) { kind, \"slug\": slug.current, title, date, summary, category, author, url, \"outlet\": outlet->name, \"image\": image{ alt, \"asset\": asset->{ _id, url, \"w\": metadata.dimensions.width, \"h\": metadata.dimensions.height } }, body[]{ _type, style, listItem, _type == \"block\" => { \"text\": pt::text(@) }, _type == \"pullQuote\" => { text, who }, _type == \"figure\" => { alt, caption, \"asset\": asset->{ _id, url, \"w\": metadata.dimensions.width, \"h\": metadata.dimensions.height } }, _type == \"video\" => { id, title } } }",
   "snapshot": "lib/journal.snapshot.json",
   "imageDir": "public/cms",
-  "imagePath": "/cms"
+  "imagePath": "/cms",
+  "menus": {
+    "ids": [
+      "menu-belly-food",
+      "menu-belly-drinks"
+    ],
+    "query": "*[_type == \"menu\" && _id in $ids]{ \"id\": _id, restaurant, title, sections[]{ title, items[]{ name, price, description, dietary, hide } } }",
+    "snapshot": "lib/menu.snapshot.json"
+  }
 }

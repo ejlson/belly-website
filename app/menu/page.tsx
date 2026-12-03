@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CountUp from "@/components/CountUp";
 import { Reveal, RevealImage } from "@/components/Reveal";
-import { beers, cocktails, food, softs, type Dish } from "@/lib/menu";
+import { drinks, food, type Dish } from "@/lib/menu";
 import { img } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -29,6 +29,8 @@ function DishList({ items }: { items: Dish[] }) {
 }
 
 export default function MenuPage() {
+  // The first drinks section (Cocktails) leads; the shorter lists sit beside each other under it.
+  const [leadDrinks, ...moreDrinks] = drinks;
   return (
     <>
       <section className="menu-head centred" aria-labelledby="menu-h">
@@ -38,9 +40,9 @@ export default function MenuPage() {
           <span className="dot" aria-hidden="true">( . )</span>
           <h1 id="menu-h" style={{ margin: 0, font: "inherit" }}>Menu</h1>
           <nav aria-label="Menu sections" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 24px", fontSize: 15 }}>
-            <a className="ul" href="#small">Small plates</a>
-            <a className="ul" href="#large">Large plates</a>
-            <a className="ul" href="#sides">Sides</a>
+            {food.map((sec) => (
+              <a key={sec.id} className="ul" href={`#${sec.id}`}>{sec.title}</a>
+            ))}
             <a className="ul" href="#drinks">Drinks</a>
             <a className="ul" href="#wine">Wine</a>
           </nav>
@@ -67,21 +69,21 @@ export default function MenuPage() {
       <section id="drinks" className="menu-sec centred" aria-labelledby="drinks-h">
         <Reveal className="centred" y={12}>
           <span className="dot" aria-hidden="true">( . )</span>
-          <h2 id="drinks-h" className="cap sec-title" style={{ marginTop: 28 }}>Cocktails</h2>
+          <h2 id="drinks-h" className="cap sec-title" style={{ marginTop: 28 }}>{leadDrinks.title}</h2>
         </Reveal>
-        <div style={{ maxWidth: 560, marginBottom: 80 }}>
-          <DishList items={cocktails} />
+        <div style={{ maxWidth: 560, marginBottom: moreDrinks.length ? 80 : 0 }}>
+          <DishList items={leadDrinks.items} />
         </div>
-        <div className="grid12" style={{ maxWidth: 720, width: "100%", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 64 }}>
-          <div className="centred" style={{ gap: 20 }}>
-            <h3 className="cap" style={{ margin: 0, fontWeight: 400 }}>Beer</h3>
-            <DishList items={beers} />
+        {moreDrinks.length ? (
+          <div className="grid12" style={{ maxWidth: 720, width: "100%", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 64 }}>
+            {moreDrinks.map((sec) => (
+              <div key={sec.id} className="centred" style={{ gap: 20 }}>
+                <h3 className="cap" style={{ margin: 0, fontWeight: 400 }}>{sec.title}</h3>
+                <DishList items={sec.items} />
+              </div>
+            ))}
           </div>
-          <div className="centred" style={{ gap: 20 }}>
-            <h3 className="cap" style={{ margin: 0, fontWeight: 400 }}>Without alcohol</h3>
-            <DishList items={softs} />
-          </div>
-        </div>
+        ) : null}
       </section>
 
       <section id="wine" className="pad" aria-labelledby="wine-h" style={{ padding: "40px var(--gutter) 160px" }}>

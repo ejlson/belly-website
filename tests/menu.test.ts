@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { beers, cocktails, food, formatPrice, softs, type Dish } from "@/lib/menu";
+import { anchor, drinks, FIXED_ANCHORS, food, formatPrice, toDish, toSections, type Dish } from "@/lib/menu";
 
 const root = join(__dirname, "..");
 
@@ -28,10 +28,13 @@ describe("formatPrice", () => {
 describe("menu data", () => {
   const groups: [string, Dish[]][] = [
     ...food.map((s): [string, Dish[]] => [`food:${s.id}`, s.items]),
-    ["cocktails", cocktails],
-    ["beers", beers],
-    ["softs", softs],
+    ...drinks.map((s): [string, Dish[]] => [`drinks:${s.id}`, s.items]),
   ];
+
+  it("has food and drinks", () => {
+    expect(food.length).toBeGreaterThan(0);
+    expect(drinks.length).toBeGreaterThan(0);
+  });
 
   it.each(groups)("%s has dishes", (_label, items) => {
     expect(items.length).toBeGreaterThan(0);
@@ -49,27 +52,45 @@ describe("menu data", () => {
     }
   });
 
-  it("drinks always have a price", () => {
-    for (const d of [...cocktails, ...beers, ...softs]) expect(d.price, d.name).not.toBeNull();
-  });
-
-  it("food section ids are unique", () => {
-    const ids = food.map((s) => s.id);
+  it("section anchors are unique and never take the page's own", () => {
+    const ids = [...food, ...drinks].map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+    for (const id of FIXED_ANCHORS) expect(ids).not.toContain(id);
   });
 
-  it("section ids match the anchor links on the menu page", () => {
+  it("the menu page links to every food section, then drinks and wine", () => {
     const page = readFileSync(join(root, "app/menu/page.tsx"), "utf8");
-    const anchors = [...page.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1]);
-    expect(anchors).toEqual(["small", "large", "sides", "drinks", "wine"]);
-
-    // Food sections render with id={sec.id}; drinks and wine are hard-coded sections.
-    expect(food.map((s) => s.id)).toEqual(["small", "large", "sides"]);
+    expect(page).toMatch(/food\.map\(\(sec\) => \(\s*<a key=\{sec\.id\} className="ul" href=\{`#\$\{sec\.id\}`\}/);
     expect(page).toMatch(/id=\{sec\.id\}/);
     expect(page).toMatch(/<section[^>]*\bid="drinks"/);
     expect(page).toMatch(/<section[^>]*\bid="wine"/);
+  });
+});
 
-    // No food section id collides with a hard-coded section id.
-    for (const id of ["drinks", "wine"]) expect(food.map((s) => s.id)).not.toContain(id);
+describe("CMS menu to the page's shapes", () => {
+  it("makes anchors from headings", () => {
+    expect(anchor("Small plates")).toBe("small-plates");
+    expect(anchor("Rosé & Orange")).toBe("rose-and-orange");
+  });
+
+  it("reads prices, marks and descriptions", () => {
+    expect(toDish({ name: "Almonds", price: "3.5", dietary: ["ve"] })).toEqual({ name: "Almonds", price: 3.5, tag: "VG" });
+    expect(toDish({ name: "Bread", price: "4.50", dietary: ["v"] })).toEqual({ name: "Bread", price: 4.5, tag: "V" });
+    expect(toDish({ name: "Scallop", description: "See the board" })).toEqual({ name: "Scallop", desc: "See the board", price: null });
+    // A dish ticked both vegetarian and vegan prints as vegan.
+    expect(toDish({ name: "Rice", price: "3", dietary: ["v", "ve"] }).tag).toBe("VG");
+  });
+
+  it("keeps anchors unique when headings clash with each other or the page", () => {
+    const ids = toSections({
+      id: "x",
+      title: "x",
+      sections: [
+        { title: "Drinks", items: [{ name: "a", price: "1" }] },
+        { title: "Sides", items: [{ name: "b", price: "1" }] },
+        { title: "Sides!", items: [{ name: "c", price: "1" }] },
+      ],
+    }).map((s) => s.id);
+    expect(ids).toEqual(["drinks-2", "sides", "sides-2"]);
   });
 });
