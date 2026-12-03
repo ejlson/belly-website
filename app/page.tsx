@@ -1,5 +1,4 @@
-import HeroFilm from "@/components/HeroFilm";
-import LogoRise from "@/components/LogoRise";
+import HeroPair from "@/components/HeroPair";
 import MenusIndex from "@/components/MenusIndex";
 import { Reveal, RevealImage, Words } from "@/components/Reveal";
 import { ReserveButton } from "@/components/ReserveButton";
@@ -8,17 +7,8 @@ import { img, site } from "@/lib/site";
 export default function Home() {
   return (
     <>
-      {/* Masthead: the wordmark runs edge to edge (canvas page v2a) */}
-      <section className="masthead pad" aria-label="Belly Bistro">
-        <LogoRise />
-        <Reveal className="masthead__line" y={12} delay={0.9}>
-          <span>{site.address.line1}, London NW1</span>
-          <span className="opt muted">French–Filipino bistro</span>
-          <span>Wed – Sun · Michelin Selected 2026</span>
-        </Reveal>
-      </section>
-
-      <HeroFilm />
+      {/* Hero C from the canvas (after Straker's): two photographs, full bleed, under our nav */}
+      <HeroPair />
 
       {/* Statement */}
       <section className="statement pad" aria-label="About">

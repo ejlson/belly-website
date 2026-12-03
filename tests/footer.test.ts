@@ -19,8 +19,8 @@ const pageFile = (route: string) => join(appDir, ...route.split("/").filter(Bool
 const literalIds = (src: string) => new Set([...src.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 
 describe("footer page links", () => {
-  it("lists Home, Menu, Wine, Story, Press, Gallery in order", () => {
-    expect(footerPages.map((p) => p.label)).toEqual(["Home", "Menu", "Wine", "Story", "Press", "Gallery"]);
+  it("lists Home, Menu, Wine, Story, Press, Gallery, Journal in order", () => {
+    expect(footerPages.map((p) => p.label)).toEqual(["Home", "Menu", "Wine", "Story", "Press", "Gallery", "Journal"]);
   });
 
   it("has unique hrefs (they are React keys)", () => {
