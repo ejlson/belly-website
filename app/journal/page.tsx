@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 /** Journal 2 on the canvas: the newest post as the lead, the rest three across. */
 export default function JournalPage() {
   const [lead, ...rest] = posts;
-  const categories = [...new Set(posts.map((p) => p.cat))];
+  // Press posts are labelled with their publication; the running line groups them as "Press".
+  const categories = [...new Set(posts.map((p) => (p.kind === "press" ? "Press" : p.label)))];
 
   return (
     <>
@@ -32,7 +33,7 @@ export default function JournalPage() {
             <Reveal delay={0.1} style={{ gridColumn: "1 / span 3" }} className="jlead__meta">
               <span style={{ color: "var(--red)" }}>Latest</span>
               <span>
-                {lead.cat} · <time dateTime={lead.date}>{formatDate(lead.date)}</time>
+                {lead.label} · <time dateTime={lead.date}>{formatDate(lead.date)}</time>
               </span>
             </Reveal>
             <div style={{ gridColumn: "4 / span 6" }}>

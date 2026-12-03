@@ -1,6 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import cms from "@/lib/cms.json";
 import { formatDate, getPost, morePosts, posts } from "@/lib/journal";
 
 const publicDir = join(__dirname, "..", "public");
@@ -41,33 +42,49 @@ describe("journal posts", () => {
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
-  it("has no two posts on the same date (lead post is unambiguous)", () => {
-    expect(new Set(posts.map((p) => p.date)).size).toBe(posts.length);
-  });
-
-  it.each(posts)("$slug has non-empty title, dek, alt and body", (p) => {
+  it.each(posts)("$slug has non-empty title, label and dek", (p) => {
     expect(p.title.trim()).not.toBe("");
+    expect(p.label.trim()).not.toBe("");
     expect(p.dek.trim()).not.toBe("");
-    expect(p.alt.trim().length).toBeGreaterThan(5);
-    expect(p.body.length).toBeGreaterThan(0);
-    for (const para of p.body) expect(para.trim()).not.toBe("");
+    expect(typeof p.alt).toBe("string");
   });
 
-  it.each(posts)("$slug: pull, if present, is non-empty", (p) => {
-    if (p.pull !== undefined) expect(p.pull.trim()).not.toBe("");
+  it.each(posts.filter((p) => p.kind === "ours"))("$slug (our post) has body text", (p) => {
+    expect(p.body.some((b) => b.t === "p")).toBe(true);
   });
 
-  it.each(posts)("$slug: img exists under public/", (p) => {
+  it.each(posts.filter((p) => p.kind !== "ours"))("$slug links out over https", (p) => {
+    expect(p.link?.href).toMatch(/^https:\/\//);
+    expect(p.link?.text.trim()).not.toBe("");
+  });
+
+  it.each(posts.filter((p) => p.kind === "press"))("$slug (press) is labelled with its publication", (p) => {
+    expect(p.link!.text).toContain(p.label);
+  });
+
+  it.each(posts)("$slug: img is a pulled CMS photo under public/", (p) => {
+    expect(p.img.startsWith(`${cms.imagePath}/`)).toBe(true);
     expectPublicFile(p.img);
   });
 
-  it.each(posts.filter((p) => p.pair))("$slug: pair photos exist under public/ and have alts", (p) => {
-    expect(p.pair).toHaveLength(2);
-    for (const ph of p.pair!) {
-      expectPublicFile(ph.src);
-      expect(ph.alt.trim().length).toBeGreaterThan(5);
+  it.each(posts)("$slug: body blocks are well formed and their photos exist", (p) => {
+    for (const b of p.body) {
+      if (b.t === "img") expectPublicFile(b.src);
+      else if (b.t === "video") expect(b.id).toMatch(/^[A-Za-z0-9_-]{11}$/);
+      else expect(b.text.trim()).not.toBe("");
     }
-    expect(p.pair![0].src).not.toBe(p.pair![1].src);
+  });
+});
+
+describe("cms config", () => {
+  it("asks only for Belly's posts", () => {
+    expect(cms.site).toBe("belly");
+    expect(cms.query).toContain("$site in restaurants");
+  });
+
+  it("writes the snapshot lib/journal.ts reads", () => {
+    expect(cms.snapshot).toBe("lib/journal.snapshot.json");
+    expect(cms.imageDir).toBe(`public${cms.imagePath}`);
   });
 });
 

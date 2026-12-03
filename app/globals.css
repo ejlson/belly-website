@@ -396,7 +396,13 @@ html[data-intro="done"] .loader { display: none; }
 .post-body { font-size: 20px; line-height: 1.6; }
 .post-body p { margin: 0 0 1.2em; }
 .post-body .post-pull { margin: 1.2em 0; font-size: 40px; line-height: 1.1; letter-spacing: -0.01em; }
-.post-pair__low { margin-top: 120px; }
+.post-body .post-sub { margin: 1.6em 0 0.6em; font-size: 28px; font-weight: 400; line-height: 1.2; }
+.post-body .post-list { margin: 0 0 1.2em; padding-left: 1.2em; }
+.post-body .post-list li { margin-bottom: 0.4em; }
+.post-pull__who { display: block; margin-top: 12px; font-size: 15px; letter-spacing: 0; }
+.post-fig { margin: 2em 0; }
+.post-fig img { display: block; width: 100%; height: auto; }
+.post-fig figcaption { margin-top: 10px; font-size: 15px; }
 .post-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 28px; }
 .post-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 .post-next__head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 14px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
@@ -407,7 +413,6 @@ html[data-intro="done"] .loader { display: none; }
   .journal-grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
   .post-body { font-size: 18px; }
   .post-body .post-pull { font-size: 30px; }
-  .post-pair__low { margin-top: 0; }
 }
 
 /* ── Small screens ───────────────────────────────── */
