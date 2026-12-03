@@ -245,14 +245,16 @@ describe("hero pair: nav-over-hero flag", () => {
     expect(links).toMatch(/color:\s*#fff\b/);
     // The logo grows over the hero but stays red: no colour, filter or blend on it under the flag.
     const logo = flagged.filter((r) => /nav__logo/.test(r));
-    expect(logo.some((r) => /\.nav__logo img\s*\{[^}]*width:\s*var\(--lw\)/.test(r))).toBe(true);
+    expect(logo.some((r) => /\.nav__logo \.wordmark\s*\{[^}]*--wm:\s*var\(--lw\)/.test(r))).toBe(true);
     for (const r of logo) expect(r, r).not.toMatch(/(^|[;{\s])(color|filter|mix-blend-mode|opacity)\s*:/);
   });
 
   it("the bigger hero logo is sized for phones too, and eases back when the flag goes", () => {
-    const small = css.slice(css.indexOf("html[data-nav-over-hero] .nav__logo img"));
+    const small = css.slice(css.indexOf("html[data-nav-over-hero] .nav__logo .wordmark"));
     expect(small).toMatch(/@media \(max-width: 600px\)\s*\{\s*html\[data-nav-over-hero\] \.nav__logo\s*\{\s*--lw:/);
-    expect(css).toMatch(/\.nav__logo img\s*\{[^}]*transition:[^}]*width/);
+    expect(css).toMatch(/\.nav__logo \.wordmark\s*\{[^}]*transition:[^}]*--wm\b/);
+    // --wm only eases if it is registered as a length.
+    expect(css).toMatch(/@property --wm\s*\{[^}]*syntax:\s*"<length>"/);
   });
 
   it("the default (unflagged) nav links keep the difference blend", () => {

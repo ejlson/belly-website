@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 import BellyMark from "./BellyMark";
 import { useBooking } from "./Booking";
 import { footerPages as pages, telHref } from "@/lib/footer";
-import { img, site } from "@/lib/site";
+import { site } from "@/lib/site";
+import Wordmark from "./Wordmark";
 
 /**
  * A quiet index on a paper panel: pages and contact details in two columns, the red BELLY
@@ -54,8 +55,7 @@ export default function Footer() {
             </ul>
           </div>
           <p className="footer__logo">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-            <img src={img.logo} alt="Belly" width={900} height={224} />
+            <Wordmark label="Belly" />
           </p>
           <div className="footer__credit" ref={creditRef}>
             <p>A Maginhawa Group<br />restaurant</p>

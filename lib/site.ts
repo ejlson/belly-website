@@ -21,8 +21,6 @@ export const site = {
 
 /** Every image lives in public/img; one map so components never hard-code paths. */
 export const img = {
-  logo: "/img/belly-logo.png",
-  logoWhite: "/img/belly-logo-white.png",
   michelin: "/img/michelin.png",
   poster: "/img/belly-hero-poster.jpg",
   bar: "/img/bar.jpg",

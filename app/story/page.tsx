@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Reveal, RevealImage, Words } from "@/components/Reveal";
+import Wordmark from "@/components/Wordmark";
 import { press } from "@/lib/press";
 import { img } from "@/lib/site";
 
@@ -15,8 +16,7 @@ export default function StoryPage() {
       <section className="pad" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", alignItems: "center", gap: 24, padding: "96px var(--gutter) 120px" }}>
         <Reveal>Our story</Reveal>
         <Reveal delay={0.1}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img.logo} alt="Belly" style={{ width: 220, height: "auto" }} />
+          <Wordmark label="Belly" width="220px" />
         </Reveal>
         <Reveal delay={0.2} style={{ textAlign: "right" }}>Since 2025</Reveal>
       </section>

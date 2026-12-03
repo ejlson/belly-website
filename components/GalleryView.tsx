@@ -3,8 +3,8 @@
 import { AnimatePresence, LayoutGroup, motion, useScroll, useTransform, type Variants } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { collageHeight, photos, type Photo } from "@/lib/gallery";
-import { img } from "@/lib/site";
 import { dur, ease, inView } from "@/lib/motion";
+import Wordmark from "./Wordmark";
 import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 
 type View = "collage" | "sheet";
@@ -142,8 +142,7 @@ export default function GalleryView() {
               exit={{ opacity: 0 }}
               transition={{ duration: dur.base, ease }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.logo} alt="" />
+              <Wordmark />
             </motion.div>
           ) : null}
         </AnimatePresence>
