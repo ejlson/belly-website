@@ -257,6 +257,14 @@ html[data-intro="done"] .loader { display: none; }
 /* Contact sheet: equal frames, in full colour. */
 .gal--sheet .gal__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 24px; }
 .gal--sheet .gal__box { aspect-ratio: 4 / 5; }
+/* Hover: each icon moves its own pieces. The grid's tiles shrink in a ripple from the top-left;
+   the collage's pieces drift apart. Transitions, not keyframes, so leaving mid-way eases back. */
+.gal-switch__btn rect { transform-box: fill-box; transform-origin: center; transition: scale 0.35s var(--ease), translate 0.35s var(--ease); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gal-switch__btn svg[data-icon="sheet"] rect { transition-delay: calc(var(--i) * 25ms); }
+  .gal-switch__btn:hover svg[data-icon="sheet"] rect { scale: 0.8; }
+  .gal-switch__btn:hover svg[data-icon="collage"] rect { translate: calc(var(--dx) * 1px) calc(var(--dy) * 1px); }
+}
 .gal--sheet .gal__kind { color: var(--muted); }
 
 .gal-coda { padding-top: 180px; padding-bottom: 160px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }

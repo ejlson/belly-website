@@ -15,20 +15,32 @@ type View = "collage" | "sheet";
  */
 function CollageIcon({ filled }: { filled: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" data-filled={filled}>
-      <rect x="2.8" y="3.8" width="9.4" height="6.6" rx="1.8" />
-      <rect x="15" y="2.8" width="6.2" height="8.6" rx="1.8" />
-      <rect x="6.6" y="13.4" width="6.2" height="7.8" rx="1.8" />
-      <rect x="15.6" y="14.6" width="5.6" height="4.6" rx="1.6" />
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" data-filled={filled} data-icon="collage">
+      {/* --dx/--dy: the direction each piece drifts on hover, away from the centre. */}
+      <rect x="2.8" y="3.8" width="9.4" height="6.6" rx="1.8" style={{ ["--dx" as string]: -1, ["--dy" as string]: -1 }} />
+      <rect x="15" y="2.8" width="6.2" height="8.6" rx="1.8" style={{ ["--dx" as string]: 1, ["--dy" as string]: -1 }} />
+      <rect x="6.6" y="13.4" width="6.2" height="7.8" rx="1.8" style={{ ["--dx" as string]: -1, ["--dy" as string]: 1 }} />
+      <rect x="15.6" y="14.6" width="5.6" height="4.6" rx="1.6" style={{ ["--dx" as string]: 1, ["--dy" as string]: 1 }} />
     </svg>
   );
 }
 
 function SheetIcon({ filled }: { filled: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" data-filled={filled}>
-      {[2.8, 9.6, 16.4].flatMap((y) =>
-        [2.8, 9.6, 16.4].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4.8" height="4.8" rx="1.4" />),
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" data-filled={filled} data-icon="sheet">
+      {/* --i: the tile's diagonal (0–4), which staggers the hover ripple from the top-left corner. */}
+      {[2.8, 9.6, 16.4].flatMap((y, row) =>
+        [2.8, 9.6, 16.4].map((x, col) => (
+          <rect
+            key={`${x}-${y}`}
+            x={x}
+            y={y}
+            width="4.8"
+            height="4.8"
+            rx="1.4"
+            style={{ ["--i" as string]: row + col }}
+          />
+        )),
       )}
     </svg>
   );
