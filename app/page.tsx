@@ -2,6 +2,7 @@ import HeroPair from "@/components/HeroPair";
 import MenusIndex from "@/components/MenusIndex";
 import { Reveal, RevealImage, Words } from "@/components/Reveal";
 import { ReserveButton } from "@/components/ReserveButton";
+import Wordmark from "@/components/Wordmark";
 import { img, site } from "@/lib/site";
 
 export default function Home() {
@@ -64,8 +65,7 @@ export default function Home() {
 
       {/* Overlapping collage over a faded wordmark */}
       <section className="collage pad" aria-label="The room">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="collage__ghost" src={img.logo} alt="" aria-hidden="true" style={{ transform: "translateX(-50%)" }} />
+        <Wordmark className="collage__ghost" style={{ transform: "translateX(-50%)" }} />
         <div className="grid12" style={{ position: "relative" }}>
           <RevealImage
             src={img.room}

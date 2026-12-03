@@ -41,6 +41,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-GB" className={newsreader.variable} suppressHydrationWarning>
       <head>
+        {/* Adobe Fonts kit: Gertie, the face of the BELLY wordmark (components/Wordmark.tsx). */}
+        <link rel="preconnect" href="https://use.typekit.net" crossOrigin="" />
+        <link rel="preconnect" href="https://p.typekit.net" />
+        <link rel="stylesheet" href="https://use.typekit.net/pev2vne.css" />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         {/* Without JavaScript nothing would ever reveal: show everything and drop the loader. */}
         <noscript>
