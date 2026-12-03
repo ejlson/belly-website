@@ -66,3 +66,14 @@ Built from canvas page "Journal (blog) — five options": the listing follows **
 - Two press posts share 12.12.2025 (Hot Dinners, Square Meal); they keep the CMS order.
 - The old stand-in posts (kinilaw, steak, caldereta and so on) were removed. They are in git history (commit 61f6a66) if they should be entered in Sanity.
 - The home page's press list (`lib/press.ts`) is still hard-coded and not from Sanity.
+
+## Menu from the CMS, added 3 Dec 2026
+The food and drinks menus moved into the shared Sanity CMS (Studio: Menus → Belly menus), as BUNSO, Café Mama, Bintang and Guanabana did before.
+
+| Area | Decision |
+|---|---|
+| Documents | `menu-belly-food` (Small plates, Large plates, Sides) and `menu-belly-drinks` (Cocktails, Beer, Without alcohol). Fixed ids; editors change what is on a menu, not which menus exist. Moved in by the Studio's `migration/import-belly.mjs`. |
+| Pull | `scripts/pull-cms.mjs` also writes `lib/menu.snapshot.json` (committed). It fails the build if either menu is missing or malformed. Dishes ticked "Hide for now" are left out. |
+| Adapter | `lib/menu.ts` turns the snapshot into `food` and `drinks` sections. Prices: one figure, or empty for a market price ("see the board"). Marks: the Studio's Vegetarian → (V), Vegan → (VG). |
+| Page | The section links come from the food headings; anchors are made from the heading (`#small-plates`, `#large-plates`, `#sides`), kept unique and never `#drinks` or `#wine`. The first drinks section leads; the rest sit two across. |
+| Stays in code | The photos, the wine paragraph (no published wine list), and the allergen and service-charge note. |

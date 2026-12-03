@@ -1,0 +1,208 @@
+{
+  "menus": [
+    {
+      "id": "menu-belly-food",
+      "title": "Food",
+      "sections": [
+        {
+          "title": "Small plates",
+          "items": [
+            {
+              "name": "‘Adobo’ Roasted Almonds",
+              "price": "3.5",
+              "dietary": [
+                "ve"
+              ]
+            },
+            {
+              "name": "Sourdough Bread and Butter",
+              "price": "4.5",
+              "dietary": [
+                "v"
+              ]
+            },
+            {
+              "name": "Inihaw Offal Skewer",
+              "price": "7",
+              "description": "Chicken heart & liver, red onion glaze, peanut crumb, chicharon"
+            },
+            {
+              "name": "Ikijime Trout Kinilaw",
+              "price": "13",
+              "description": "Coconut milk, cane vinegar, seasonal citrus, shiso leaf"
+            },
+            {
+              "name": "Steak Tartare, Potato Rosti",
+              "price": "14",
+              "description": "Wagyu rump, mint, chilli, patis, quince. Add 5g of Oscietra caviar for £10"
+            },
+            {
+              "name": "Smoked Aubergine, Bagoong",
+              "price": "10",
+              "description": "Okra, French beans, courgette, pine nuts, pickled ginger"
+            },
+            {
+              "name": "Chargrilled Scallop ‘Bicol Express’",
+              "description": "Coconut cream, chilli, annatto, chive. Market price, see the board"
+            },
+            {
+              "name": "Tempura Cod Pandesal",
+              "price": "17",
+              "description": "American cheese, ikura tartar. When it’s gone, it’s gone"
+            }
+          ]
+        },
+        {
+          "title": "Large plates",
+          "items": [
+            {
+              "name": "Woodland Mushroom ‘Arroz Caldo’",
+              "price": "24",
+              "description": "Soy-cured egg yolk, king oyster, pickled chanterelle, cep XO",
+              "dietary": [
+                "v"
+              ]
+            },
+            {
+              "name": "Braised Cabbage ‘Toyomansi’",
+              "price": "18",
+              "description": "Pickled cabbage, preserved lemon, soy, confit garlic, pear",
+              "dietary": [
+                "ve"
+              ]
+            },
+            {
+              "name": "Seafood ‘Caldereta’",
+              "price": "33",
+              "description": "Clams, mussels, squid, prawn head emulsion"
+            },
+            {
+              "name": "Oak Smoked ‘Tinola’ Herb Chicken",
+              "price": "29",
+              "description": "Wood-fired half chicken, ginger, capers, coriander"
+            },
+            {
+              "name": "Wagyu Bistek",
+              "description": "Soy, beef jus, braised onion, lemon. Cuts on the board"
+            },
+            {
+              "name": "Fish of the Day",
+              "description": "‘Tinapa’ style, sauce Americaine, tomato and strawberry XO, calamansi vinegar. On the board"
+            }
+          ]
+        },
+        {
+          "title": "Sides",
+          "items": [
+            {
+              "name": "Kale & Brussel Sprout ‘Laing’",
+              "price": "9",
+              "description": "Coconut cream, cashew nut, dilis"
+            },
+            {
+              "name": "Beef Fat Fries",
+              "price": "6",
+              "description": "Sriracha, mint sauce"
+            },
+            {
+              "name": "Charred Cucumber Salad",
+              "price": "7",
+              "description": "Seaweed relish, pickled kohlrabi",
+              "dietary": [
+                "v"
+              ]
+            },
+            {
+              "name": "Fragrant Jasmine Rice",
+              "price": "3.75",
+              "dietary": [
+                "ve"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menu-belly-drinks",
+      "title": "Drinks",
+      "sections": [
+        {
+          "title": "Cocktails",
+          "items": [
+            {
+              "name": "Thai Basil & Lemongrass Gimlet",
+              "price": "12",
+              "description": "Chase GB gin, lime, patis fish sauce"
+            },
+            {
+              "name": "Tita’s Spiked Atchara",
+              "price": "13",
+              "description": "Ojo de Dios mezcal, raw papaya & carrot pickle juice, bird’s eye chilli"
+            },
+            {
+              "name": "Tamarind & Pineapple Margarita",
+              "price": "13",
+              "description": "Tapatio Blanco tequila, amontillado sherry, smoked paprika"
+            },
+            {
+              "name": "Pandan Negroni",
+              "price": "11",
+              "description": "Chase GB gin, Campari, sweet vermouth, pandan"
+            },
+            {
+              "name": "Melon Sour",
+              "price": "12",
+              "description": "Ketel One vodka, Midori, honeydew, lime, egg white"
+            },
+            {
+              "name": "Coconut Espresso Martini",
+              "price": "15",
+              "description": "Tanduay Gold rum, Kahlua, cardamom latik"
+            },
+            {
+              "name": "Muz Manhattan",
+              "price": "15",
+              "description": "Tanduay Double rum, Tintilla de Rota, calamansi"
+            }
+          ]
+        },
+        {
+          "title": "Beer",
+          "items": [
+            {
+              "name": "Camden Hells 4.6%",
+              "price": "5.5",
+              "description": "Clean, crisp, dry lager"
+            },
+            {
+              "name": "Lucky Saint 0.5%",
+              "price": "4.5",
+              "description": "Low alcohol, bottled"
+            }
+          ]
+        },
+        {
+          "title": "Without alcohol",
+          "items": [
+            {
+              "name": "Palawan Cooler",
+              "price": "6",
+              "description": "Coconut, pandan syrup, lime, soda"
+            },
+            {
+              "name": "Calamansi Iced Tea",
+              "price": "6.5",
+              "description": "Rosemary, cold brew black tea, ginger ale"
+            },
+            {
+              "name": "Pulang Kanin Pop",
+              "price": "7.5",
+              "description": "Almave, red rice, raspberry vinegar, ginger, tonic"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

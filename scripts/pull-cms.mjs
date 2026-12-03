@@ -5,6 +5,11 @@
  * lib/journal.snapshot.json, which lib/journal.ts reads. Same arrangement as
  * the Bintang, BUNSO and group sites' pull scripts.
  *
+ * Also fetches Belly's two published menus (cms.menus.ids: Food, Drinks) into
+ * lib/menu.snapshot.json, which lib/menu.ts turns into the shapes the menu
+ * page uses. Both must be there and well formed; a dish ticked "Hide for now"
+ * is left out.
+ *
  * The snapshot and photos are committed, so the site, its tests and `next dev`
  * work offline and visitors never touch Sanity. `npm run build` pulls first so
  * a deploy carries the latest posts; it fails loudly if the CMS can't be
@@ -15,16 +20,13 @@
  * Sanity's content hash, so nothing typed in the Studio picks a URL or path.
  *
  *   npm run pull-cms
- *   SKIP_CMS_PULL=1 npm run build    builds from the committed snapshot (Sanity down)
+ *   SKIP_CMS_PULL=1 npm run build    builds from the committed snapshots (Sanity down)
  */
 import fs from "node:fs/promises";
 import path from "node:path";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import cms from "../lib/cms.json" with { type: "json" };
-
-if (process.env.SKIP_CMS_PULL === "1") {
-  console.log("pull-cms: SKIP_CMS_PULL=1, using the committed snapshot.");
-  process.exit(0);
-}
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const IMAGE_DIR = path.join(ROOT, cms.imageDir);
@@ -32,6 +34,7 @@ const IMAGE_DIR = path.join(ROOT, cms.imageDir);
 const WORK_DIR = `${IMAGE_DIR}.partial`;
 const OLD_DIR = `${IMAGE_DIR}.old`;
 const SNAPSHOT = path.join(ROOT, cms.snapshot);
+const MENU_SNAPSHOT = path.join(ROOT, cms.menus.snapshot);
 const CDN = `https://cdn.sanity.io/images/${cms.project}/${cms.dataset}/`;
 const MAX_BYTES = 15 * 1024 * 1024;
 const TYPES = { "image/webp": "webp", "image/jpeg": "jpg" };
@@ -126,7 +129,74 @@ async function shapeBody(body) {
   return out;
 }
 
+/* ---------- Menus ---------- */
+
+/* The Studio's rules for Belly (schemaTypes/menu.ts): one figure per dish, or
+   none for a market price ("see the board"); V and Vegan marks only. */
+const MENU_PRICE = /^\d{1,3}(?:\.\d{1,2})?$/;
+const MARKS = new Set(["v", "ve"]);
+const isText = (v) => typeof v === "string" && v.trim() !== "";
+const optText = (v) => v == null || typeof v === "string";
+
+/** Everything lib/menu.ts relies on, checked before anything on disk changes. */
+export function checkMenu(m) {
+  const where = `pull-cms: menu "${m?.id}"`;
+  if (m?.restaurant !== cms.site) throw new Error(`${where} belongs to ${JSON.stringify(m?.restaurant)}, not ${cms.site}`);
+  if (!Array.isArray(m.sections) || m.sections.length === 0) throw new Error(`${where} has no sections`);
+  m.sections.forEach((s, si) => {
+    const at = `${where}, section ${si + 1} (${JSON.stringify(s?.title)})`;
+    if (!isText(s?.title)) throw new Error(`${at} has no heading`);
+    if (!Array.isArray(s.items)) throw new Error(`${at} has no dishes`);
+    s.items.forEach((i, ii) => {
+      const it = `${at}, dish ${ii + 1} (${JSON.stringify(i?.name)})`;
+      if (!isText(i?.name)) throw new Error(`${it} has no name`);
+      if (!optText(i.description)) throw new Error(`${it}: description is not text`);
+      if (i.hide != null && typeof i.hide !== "boolean") throw new Error(`${it}: hide is not true/false`);
+      if (i.price != null && i.price !== "" && (typeof i.price !== "string" || !MENU_PRICE.test(i.price))) throw new Error(`${it} has price ${JSON.stringify(i.price)}`);
+      if (i.dietary != null && !(Array.isArray(i.dietary) && i.dietary.every((d) => MARKS.has(d))))
+        throw new Error(`${it} has marks ${JSON.stringify(i.dietary)}; Belly prints V and VG only`);
+    });
+  });
+  /* A menu with every dish hidden would print an empty page. */
+  if (!m.sections.some((s) => s.items.some((i) => !i.hide))) throw new Error(`${where}: every dish is hidden. Show at least one.`);
+}
+
+/** One checked menu, as plain JSON for lib/menu.ts. Hidden dishes, and sections left empty, are dropped. */
+export function shapeMenu(m) {
+  checkMenu(m);
+  return {
+    id: m.id,
+    title: text(m.title),
+    sections: m.sections
+      .map((s) => ({ ...s, items: s.items.filter((i) => !i.hide) }))
+      .filter((s) => s.items.length > 0)
+      .map((s) => ({
+        title: text(s.title),
+        items: s.items.map((i) => ({
+          name: text(i.name),
+          ...(isText(i.price) ? { price: i.price } : {}),
+          ...(isText(i.description) ? { description: text(i.description) } : {}),
+          ...(i.dietary?.length ? { dietary: [...i.dietary] } : {}),
+        })),
+      })),
+  };
+}
+
+/** The menus, in cms.menus.ids order. */
+async function pullMenus() {
+  const { ids } = cms.menus;
+  const docs = await query(cms.menus.query, { ids });
+  if (!Array.isArray(docs)) throw new Error("pull-cms: the menu query did not return a list.");
+  const missing = ids.filter((id) => !docs.some((d) => d?.id === id));
+  if (missing.length) throw new Error(`pull-cms: menus missing from the CMS (or not published): ${missing.join(", ")}`);
+  return ids.map((id) => shapeMenu(docs.find((d) => d.id === id)));
+}
+
+/* ---------- Pull ---------- */
+
 async function pull() {
+  // Menus first: a bad or missing menu stops the pull before anything on disk changes.
+  const menus = await pullMenus();
   const posts = await query(cms.query, { site: cms.site });
   /* An empty answer is far more likely a broken query or a private dataset
      than a journal with nothing in it, and an empty snapshot also fails
@@ -155,8 +225,13 @@ async function pull() {
     });
   }
 
+  /* The menus do not depend on the photos, so they go in first: a failure in
+     the photo swap below then leaves a whole menu and the old journal. */
+  await fs.writeFile(`${MENU_SNAPSHOT}.partial`, `${JSON.stringify({ menus }, null, 2)}\n`);
+  await fs.rename(`${MENU_SNAPSHOT}.partial`, MENU_SNAPSHOT);
   // Write the new snapshot beside the old one first, so the swap below is quick renames.
   await fs.writeFile(`${SNAPSHOT}.partial`, `${JSON.stringify({ posts: shaped }, null, 2)}\n`);
+
   // Move the old photos aside rather than deleting them, so a failed rename can put them back.
   await fs.rm(OLD_DIR, { recursive: true, force: true });
   await fs.rename(IMAGE_DIR, OLD_DIR).catch((e) => {
@@ -172,12 +247,32 @@ async function pull() {
   }
   await fs.rm(OLD_DIR, { recursive: true, force: true });
   console.log(`pull-cms: ${shaped.length} posts, ${images.size} photos -> ${cms.imageDir}`);
+  const dishes = menus.reduce((n, m) => n + m.sections.reduce((k, s) => k + s.items.length, 0), 0);
+  console.log(`pull-cms: ${menus.length} menus, ${dishes} dishes -> ${cms.menus.snapshot}`);
 }
 
-try {
-  await pull();
-} finally {
-  // A failed pull leaves the last good set alone and nothing half-written in public/.
-  await fs.rm(WORK_DIR, { recursive: true, force: true });
-  await fs.rm(`${SNAPSHOT}.partial`, { force: true });
+/* Run only from the command line, so tests can import checkMenu and shapeMenu.
+   Real paths on both sides: through a symlink (macOS /tmp, some CI
+   checkouts) argv[1] keeps the link while import.meta.url resolves it, and
+   the pull would silently not run. */
+const isCli = (() => {
+  try {
+    return realpathSync(process.argv[1] ?? "") === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+})();
+if (isCli) {
+  if (process.env.SKIP_CMS_PULL === "1") {
+    console.log("pull-cms: SKIP_CMS_PULL=1, using the committed snapshots.");
+  } else {
+    try {
+      await pull();
+    } finally {
+      // A failed pull leaves the last good set alone and nothing half-written in public/ or lib/.
+      await fs.rm(WORK_DIR, { recursive: true, force: true });
+      await fs.rm(`${SNAPSHOT}.partial`, { force: true });
+      await fs.rm(`${MENU_SNAPSHOT}.partial`, { force: true });
+    }
+  }
 }
