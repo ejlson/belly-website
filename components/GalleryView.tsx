@@ -1,10 +1,11 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useState } from "react";
-import { collageHeight, photos } from "@/lib/gallery";
+import { AnimatePresence, LayoutGroup, motion, useScroll, useTransform, type Variants } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { collageHeight, photos, type Photo } from "@/lib/gallery";
 import { img } from "@/lib/site";
 import { dur, ease, inView } from "@/lib/motion";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 
 type View = "collage" | "sheet";
 
@@ -34,20 +35,52 @@ function SheetIcon({ filled }: { filled: boolean }) {
 }
 
 const views: { id: View; label: string; Icon: (p: { filled: boolean }) => React.JSX.Element }[] = [
-  { id: "collage", label: "Collage", Icon: CollageIcon },
   { id: "sheet", label: "Contact sheet", Icon: SheetIcon },
+  { id: "collage", label: "Collage", Icon: CollageIcon },
 ];
 
-/** Same spring-free ease as everything else, a touch slower so the rearrangement reads. */
-const relayout = { duration: dur.slow, ease };
+/**
+ * The switch is a dissolve: nothing travels. The old layout blurs away (last frame first), then
+ * the new one fades up a frame at a time in reading order. Reduced motion keeps the fade only.
+ */
+const listVariants: Variants = {
+  hidden: {},
+  shown: { transition: { staggerChildren: 0.04 } },
+  gone: { transition: { staggerChildren: 0.012, staggerDirection: -1 } },
+};
+const itemVariants = (reduced: boolean): Variants => ({
+  hidden: reduced ? { opacity: 0 } : { opacity: 0, filter: "blur(8px)", y: 18, scale: 1 },
+  shown: reduced
+    ? { opacity: 1, transition: { duration: dur.fast, ease } }
+    : { opacity: 1, filter: "blur(0px)", y: 0, scale: 1, transition: { duration: 0.65, ease } },
+  gone: reduced
+    ? { opacity: 0, transition: { duration: 0.25, ease: "easeIn" } }
+    : { opacity: 0, filter: "blur(8px)", scale: 0.97, transition: { duration: 0.32, ease: "easeIn" } },
+});
 
 /**
- * The thirteen photographs, two ways. "Collage" scatters them off-grid over the faded
+ * The thirteen photographs, two ways, opening on the contact sheet. "Collage" scatters them off-grid over the faded
  * wordmark (Gallery 3 on the canvas); "Contact sheet" lines them up as equal frames
- * (Gallery 4). Switching moves every photograph from one layout to the other.
+ * (Gallery 4). Switching dissolves one layout into the other.
  */
 export default function GalleryView() {
-  const [view, setView] = useState<View>("collage");
+  const [view, setView] = useState<View>("sheet");
+  // After the first switch, frames arrive by the dissolve, not the scroll reveal.
+  const [switched, setSwitched] = useState(false);
+
+  // Scroll progress is only re-measured on scroll or resize, and a switch replaces every frame.
+  // Nudge it now and again once the new layout has mounted and faded up.
+  const firstView = useRef(true);
+  useEffect(() => {
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    const remeasure = () => window.dispatchEvent(new Event("resize"));
+    remeasure();
+    const t = window.setTimeout(remeasure, 1500);
+    return () => window.clearTimeout(t);
+  }, [view]);
 
   return (
     <LayoutGroup>
@@ -63,7 +96,11 @@ export default function GalleryView() {
                 aria-pressed={on}
                 aria-label={v.label}
                 title={v.label}
-                onClick={() => setView(v.id)}
+                onClick={() => {
+                  if (on) return;
+                  setSwitched(true);
+                  setView(v.id);
+                }}
                 className="gal-switch__btn"
               >
                 {on ? (
@@ -80,7 +117,7 @@ export default function GalleryView() {
         </div>
       </div>
 
-      <section aria-label="Photographs" className={`gal pad gal--${view}`}>
+      <section aria-label="Photographs" className="gal pad">
         {/* initial={false}: the wordmark is there from the first paint (and without JS); it only fades on a switch. */}
         <AnimatePresence initial={false}>
           {view === "collage" ? (
@@ -99,47 +136,107 @@ export default function GalleryView() {
           ) : null}
         </AnimatePresence>
 
-        <ul className="gal__list" style={{ ["--gal-h" as string]: `${collageHeight}cqw` }}>
-          {photos.map((p, i) => (
-            <motion.li
-              key={p.n}
-              layout
-              transition={relayout}
-              className="gal__item"
-              style={{
-                ["--l" as string]: `${p.at.left}%`,
-                ["--t" as string]: `${p.at.top}cqw`,
-                ["--w" as string]: `${p.at.width}%`,
-              }}
+        {/* mode="wait": the old layout dissolves fully before the new one mounts. The layout class
+            rides on the keyed wrapper so the outgoing list keeps its own layout while it fades. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={view} className={`gal--${view}`}>
+            <motion.ul
+              className="gal__list"
+              style={{ ["--gal-h" as string]: `${collageHeight}cqw` }}
+              variants={listVariants}
+              initial="hidden"
+              animate="shown"
+              exit="gone"
             >
-              <motion.figure
-                data-reveal=""
-                className="gal__fig"
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={inView}
-                transition={{ duration: dur.base, ease, delay: (i % 4) * 0.06 }}
-              >
-                <motion.div
-                  layout
-                  transition={relayout}
-                  className="gal__box"
-                  style={{ ["--r" as string]: p.ratio }}
-                >
-                  {/* layout on the img too, so Motion counter-scales it and the photo never squashes. */}
-                  <motion.img layout transition={relayout} src={p.src} alt={p.alt} loading="lazy" />
-                </motion.div>
-                <motion.figcaption layout="position" transition={relayout}>
-                  <span>
-                    <b>{view === "sheet" ? `Fr. ${p.n}` : p.n}</b> {p.title}
-                  </span>
-                  <span className="gal__kind cap">{p.kind}</span>
-                </motion.figcaption>
-              </motion.figure>
-            </motion.li>
-          ))}
-        </ul>
+              {photos.map((p, i) => (
+                <GalleryItem key={p.n} photo={p} index={i} view={view} revealed={switched} />
+              ))}
+            </motion.ul>
+          </motion.div>
+        </AnimatePresence>
       </section>
     </LayoutGroup>
+  );
+}
+
+/**
+ * One photograph. It arrives like the photographs on the other pages: a mask wipes up from
+ * the bottom while the picture settles from a slight zoom, then the caption follows. In the
+ * collage each frame also drifts at its own speed as you scroll (smaller frames further),
+ * which gives the scattered layout its depth; the contact sheet has none. After a switch
+ * (`revealed`) the frames skip the mask reveal: the dissolve brings them in instead.
+ */
+function GalleryItem({
+  photo: p,
+  index: i,
+  view,
+  revealed,
+}: {
+  photo: Photo;
+  index: number;
+  view: View;
+  revealed: boolean;
+}) {
+  const ref = useRef<HTMLLIElement>(null);
+  const reduced = useReducedMotionSafe();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+
+  // Depth: 24–80px of drift, the narrowest frames travelling furthest.
+  const depth = Math.round(Math.max(24, Math.min(80, (46 - p.at.width) * 3)));
+  const amount = view === "collage" ? 1 : 0;
+  const y = useTransform(() => (0.5 - scrollYProgress.get()) * 2 * depth * amount);
+
+  const delay = (i % 3) * 0.08;
+  const variants = itemVariants(reduced);
+
+  return (
+    <motion.li
+      ref={ref}
+      variants={variants}
+      className="gal__item"
+      style={{
+        ["--l" as string]: `${p.at.left}%`,
+        ["--t" as string]: `${p.at.top}cqw`,
+        ["--w" as string]: `${p.at.width}%`,
+      }}
+    >
+      <motion.div data-reveal="" className="gal__drift" style={{ y: reduced ? 0 : y }}>
+        <figure className="gal__fig">
+          <motion.div
+            data-reveal=""
+            className="gal__box"
+            style={{ ["--r" as string]: p.ratio }}
+            initial={{ clipPath: revealed ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)" }}
+            whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+            viewport={inView}
+            transition={{ duration: dur.slow, ease, delay }}
+          >
+            <motion.div
+              data-reveal=""
+              className="gal__zoom"
+              initial={{ scale: revealed ? 1 : 1.15 }}
+              whileInView={{ scale: 1 }}
+              viewport={inView}
+              transition={{ duration: dur.slow + 0.3, ease, delay }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.src} alt={p.alt} loading="lazy" />
+            </motion.div>
+          </motion.div>
+          <motion.figcaption
+            data-reveal=""
+            initial={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={inView}
+            transition={{ duration: dur.base, ease, delay: delay + 0.35 }}
+          >
+            <span>
+              <b>{view === "sheet" ? `Fr. ${p.n}` : p.n}</b> {p.title}
+            </span>
+            <span className="gal__kind cap">{p.kind}</span>
+          </motion.figcaption>
+        </figure>
+      </motion.div>
+    </motion.li>
   );
 }

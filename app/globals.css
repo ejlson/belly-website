@@ -241,7 +241,8 @@ html[data-intro="done"] .loader { display: none; }
 .gal__list { list-style: none; margin: 0; padding: 0; position: relative; z-index: 1; }
 .gal__fig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .gal__box { overflow: hidden; background: #f3eee6; }
-/* `scale`, not `transform`: Motion owns the img's transform for the layout animation. */
+/* Hover zoom uses `scale`, not `transform`, so it never fights a Motion transform. */
+.gal__zoom { width: 100%; height: 100%; }
 .gal__box img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease); }
 .gal__item:hover .gal__box img { scale: 1.035; }
 .gal__fig figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
