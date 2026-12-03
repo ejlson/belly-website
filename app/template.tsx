@@ -14,20 +14,6 @@ const DURATION = 700; // ms
 const RISE = 12; // px
 const EASING = `cubic-bezier(${easeSoft.join(", ")})`;
 
-// Next pushes the new URL after the new page mounts, so location.hash can't tell us yet that
-// a link points at a #section. Note it from the click instead (capture phase, before Next).
-let toSection = false;
-if (typeof document !== "undefined") {
-  document.addEventListener(
-    "click",
-    (e) => {
-      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      toSection = !!a && new URL(a.href, window.location.href).hash !== "";
-    },
-    true,
-  );
-}
-
 /**
  * Page transitions: fade & rise. Next remounts a template on every navigation, so the new
  * page fades up from the paper. The first page load gets the intro loader instead, so this
@@ -51,13 +37,10 @@ export default function Template({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!navigated || reduced || !el) return;
-    // A #section link scrolls to a measured position, so a moving page would land it off by
-    // the rise; fade only. location.hash covers back/forward, where the URL is already set.
-    const rise = !toSection && !window.location.hash;
-    toSection = false;
+    // #section links still land right (measured at 80px, under the nav): Lenis's anchor offset.
     const a = el.animate(
       [
-        { opacity: 0, transform: rise ? `translateY(${RISE}px)` : "none" },
+        { opacity: 0, transform: `translateY(${RISE}px)` },
         { opacity: 1, transform: "none" },
       ],
       { duration: DURATION, easing: EASING },

@@ -36,9 +36,6 @@ describe("page transition", () => {
     expect(template).toMatch(/if\s*\(!navigated\s*\|\|\s*reduced/);
   });
 
-  it("drops the rise for #section links so the scroll target lands under the nav", () => {
-    expect(template).toMatch(/const rise = !toSection && !window\.location\.hash/);
-  });
 
   it("leaves no fill behind, so no transform traps fixed children", () => {
     expect(template).not.toMatch(/fill:/);

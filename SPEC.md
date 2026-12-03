@@ -31,7 +31,7 @@ Animations use transform and opacity only, with ease-out curves `cubic-bezier(.2
 7. **Menus index**: links slide on hover, and a preview photo follows the cursor.
 8. **Menu page**: dishes stagger in by section, and prices count up the first time they come into view.
 9. **Custom cursor**: a small red dot that grows to a ring over links (fine pointers only, hidden on touch).
-10. **Page transitions**: the new page fades up 12px from the paper (700ms, soft ease-out); links to a #section fade without the rise.
+10. **Page transitions**: the new page fades up 12px from the paper (700ms, soft ease-out).
 11. **Footer**: the large white BELLY slides up as the footer comes into view.
 12. **Reduced motion**: Lenis is off, there is no loader, everything is static and visible, and the film shows its poster.
 
