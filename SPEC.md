@@ -41,9 +41,26 @@ Animations use transform and opacity only, with ease-out curves `cubic-bezier(.2
 - The tester agent and the reviewer agent have run.
 
 ## Out of scope (v1)
-CMS, the blog, the shop/cart, analytics, a Cloudinary image CDN, and deployment itself (still to confirm with the owner).
+CMS, the shop/cart, analytics, a Cloudinary image CDN, and deployment itself (still to confirm with the owner).
 
 ## Open content items
 - Hours conflict on the current site. The footer says Wed–Fri 5–11pm; the reservations page says 5–10pm. The footer hours are used.
 - The wine list isn't published as text, so the menu shows a placeholder.
 - One press item ("Where Wood-Fire Cooking Meets Filipino Soul") has no publication name.
+
+## Journal (blog), added 3 Dec 2026
+Built from canvas page "Journal (blog) — five options": the listing follows **Journal 2 — lead story + three-up grid** (`Journal-2-Feature.dc.html`) without the ( . ) divider; each post follows **Article** (`Journal-Article.dc.html`).
+
+| Area | Decision |
+|---|---|
+| Routes | `/journal/` listing; `/journal/<slug>/` one static page per post (`generateStaticParams`, no dynamic params). |
+| Content | All posts live in `lib/journal.ts` (title, category, ISO date, dek, photo, body paragraphs, optional pull quote and photo pair). No CMS. |
+| Listing | Newest post is the lead (21:9 photo, big title); the rest sit in a three-across grid (one column on phones). |
+| Post page | Back link, category and date, big title, dek, 16:9 photo; body in the middle columns with "Filed under" in the margin; optional photo pair; Book / See the menu; three more posts. |
+| Nav & footer | "Journal" added after Gallery in the nav and in the footer's page list. |
+| Motion | Same as the rest of the site: `Reveal`, `Words`, `RevealImage`; hover zoom on card photos. |
+
+### Open content items (Journal)
+- The eight posts are stand-ins. Only these are real: Michelin Selected 2026 (30.01.2026), the new menu of 6.11.26, the drinks list of 29.04.26, and the dishes and photos. Other dates are made up.
+- Post bodies beyond the first paragraph or two are placeholders written in [square brackets].
+- No writer or photographer credits yet (the Article artboard shows them; add a field when there are names).

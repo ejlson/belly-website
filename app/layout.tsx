@@ -32,8 +32,10 @@ export const viewport: Viewport = { themeColor: "#fdfbf6" };
 /**
  * Decides before first paint whether the intro plays: once per browser session, never for
  * reduced motion. Runs inline so the loader never flashes for someone who has seen it.
+ * On the home page it also sets data-nav-over-hero before first paint (HeroPair keeps it
+ * up to date after that), so the nav and the booking badge don't flash their off-hero styles.
  */
-const introScript = `(function(){try{var d=document.documentElement;var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.intro=(r||sessionStorage.getItem('${INTRO_KEY}'))?'done':'play'}catch(e){document.documentElement.dataset.intro='done'}})();`;
+const introScript = `(function(){try{var d=document.documentElement;var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.dataset.intro=(r||sessionStorage.getItem('${INTRO_KEY}'))?'done':'play';if(location.pathname==='/'&&window.scrollY<window.innerHeight-36)d.setAttribute('data-nav-over-hero','')}catch(e){document.documentElement.dataset.intro='done'}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

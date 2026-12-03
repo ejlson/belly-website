@@ -7,6 +7,7 @@ export const footerPages = [
   { label: "Story", href: "/story/" },
   { label: "Press", href: "/story/#press" },
   { label: "Gallery", href: "/gallery/" },
+  { label: "Journal", href: "/journal/" },
 ] as const;
 
 /** UK number as written ("020 7424 9671") → "tel:+442074249671". */

@@ -41,3 +41,8 @@ export const img = {
 } as const;
 
 export const film = "/video/belly-hero.mp4";
+
+/** Small (426×640) copies the first-visit loader flicks through, in order; full-size files would cost ~2MB up front. */
+export const loaderPhotos = ["kinilaw", "scallops", "caldereta", "tartare", "saltsteak", "tenderloin", "martini"].map(
+  (n) => `/img/loader/${n}.jpg`,
+);

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Reveal, RevealImage, Words } from "@/components/Reveal";
 import { press } from "@/lib/press";
-import { img, site } from "@/lib/site";
+import { img } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Story",
@@ -96,25 +95,6 @@ export default function StoryPage() {
             ))}
           </ol>
         </div>
-      </section>
-
-      {/* Gallery: offset collage over the faded wordmark */}
-      <section id="gallery" className="collage pad" aria-labelledby="gal-h" style={{ paddingTop: 0, paddingBottom: 200 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="collage__ghost" src={img.logo} alt="" aria-hidden="true" style={{ top: 320, transform: "translateX(-50%)" }} />
-        <Reveal>
-          <h2 id="gal-h" className="cap" style={{ position: "relative", margin: "0 0 40px", fontWeight: 400, textAlign: "center" }}>Gallery</h2>
-        </Reveal>
-        <div className="grid12" style={{ position: "relative", alignItems: "start" }}>
-          <RevealImage src={img.cooking} alt="Cooking over the open grill" ratio="3 / 2" parallax={6} style={{ gridColumn: "1 / span 6" }} />
-          <RevealImage src={img.fish} alt="Grilled fish of the day" parallax={10} className="float" style={{ gridColumn: "8 / span 4", marginTop: 200 }} delay={0.1} />
-          <RevealImage src={img.tenderloin} alt="Sliced beef with sauce on a white tablecloth" ratio="2 / 3" parallax={10} className="float" style={{ gridColumn: "3 / span 3", marginTop: -80 }} />
-          <RevealImage src={img.tartare} alt="Steak tartare on potato rosti" ratio="3 / 2" parallax={6} className="float" style={{ gridColumn: "7 / span 5", marginTop: 80 }} delay={0.1} />
-        </div>
-        <Reveal style={{ position: "relative", marginTop: 64, display: "flex", justifyContent: "center", gap: 32, flexWrap: "wrap" }}>
-          <Link className="ul" href="/gallery/">See the whole gallery</Link>
-          <a className="ul" href={site.instagram} target="_blank" rel="noopener noreferrer">More on Instagram</a>
-        </Reveal>
       </section>
     </>
   );

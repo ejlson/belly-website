@@ -52,29 +52,53 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .mask { overflow: hidden; }
 
 /* ── Nav ─────────────────────────────────────────── */
-.nav {
-  position: sticky; top: 0; z-index: 40;
-  display: flex; justify-content: space-between; align-items: center; gap: 24px;
-  padding: 14px var(--gutter);
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+/* No paper behind it. The words are white in difference mode: ink on paper, paper over photos
+   and film. The logo keeps its red, so it can't share that blend (red would invert to cyan).
+   So .nav itself is a plain 72px slot in the flow and never a stacking context; the logo and
+   the links are each pinned to the top on their own, and only the links blend. Give .nav a
+   position, transform, z-index or opacity and the links' blend stops seeing the page. */
+.nav { height: 72px; }
+/* Scoped under .nav so it outranks `.nav a { position: relative }` below (the logo is an <a>). */
+.nav :is(.nav__logo, .nav__links) {
+  position: fixed; top: 0; z-index: 40;
+  /* Content-box, so both come out 14 + 44 + 14 = 72px tall and their middles line up. */
+  box-sizing: content-box;
+  padding: 14px 0;
+  transition: translate 0.5s var(--ease), padding 0.5s var(--ease);
 }
-.nav__logo { display: block; line-height: 0; flex-shrink: 0; }
-.nav__logo img { display: block; width: 92px; height: auto; transition: opacity 0.3s; }
+/* Scrolling down tucks it away; scrolling up (or tabbing into it) brings it back. Keyboard focus
+   only: a clicked link keeps focus across client navigation and would pin the nav on screen. */
+.nav[data-hidden="true"]:not(:has(:focus-visible)) :is(.nav__logo, .nav__links) { translate: 0 -100%; }
+.nav__logo { left: var(--gutter); display: block; line-height: 0; }
+.nav__logo img { display: block; width: 92px; height: auto; transition: opacity 0.3s, width 0.5s var(--ease); }
 .nav__logo:hover img { opacity: 0.75; }
-.nav__links { display: flex; align-items: center; flex-wrap: nowrap; gap: 0 28px; font-size: 16px; }
+.nav__links {
+  right: var(--gutter);
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 0 28px; font-size: 16px;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+/* A red ring would blend to cyan here; white comes out as ink on paper. */
+.nav__links :focus-visible { outline-color: #fff; }
+@media (forced-colors: active) { .nav__links { mix-blend-mode: normal; color: CanvasText; } }
 .nav a, .nav button { min-height: 44px; display: inline-flex; align-items: center; position: relative; }
-.nav a[aria-current="page"] { color: var(--red); }
+.nav__links a:hover { color: inherit; }
+/* The current page keeps its underline drawn instead of turning red. */
+.nav a[aria-current].hover-line::after { transform: scaleX(1); }
 .nav__book { gap: 10px; white-space: nowrap; flex-shrink: 0; }
-/* Phones: the corner ( . ) badge books a table, so the nav keeps just the logo and three words. */
+/* Phones: the corner ( . ) badge books a table, so the nav keeps just the logo and four words. */
 @media (max-width: 600px) {
-  .nav { gap: 16px; }
   .nav__logo img { width: 76px; }
   .nav__links { gap: 0 18px; }
   .nav__book { display: none !important; }
 }
-.nav__book span { color: var(--red); display: inline-block; transition: transform 0.5s var(--ease); }
+/* The smallest phones (320–380px): four words only fit beside the logo a size down. */
+@media (max-width: 380px) {
+  .nav { gap: 12px; }
+  .nav__logo img { width: 64px; }
+  .nav__links { gap: 0 12px; font-size: 15px; }
+}
+.nav__book span { display: inline-block; transition: transform 0.5s var(--ease); }
 .nav__book:hover span { transform: rotate(90deg); }
 .hover-line::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor;
@@ -82,24 +106,78 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .hover-line:hover::after { transform: scaleX(1); transform-origin: left; }
 
-/* ── Masthead ────────────────────────────────────── */
-.masthead { position: relative; z-index: 2; padding-top: 24px; }
-.logo-rise { position: relative; margin: 0; line-height: 0; }
-.logo-rise__base { visibility: hidden; width: 100%; height: auto; }
-.logo-rise__slice { position: absolute; inset: 0; overflow: hidden; }
-.logo-rise__slice img { width: 100%; height: auto; }
-.masthead__line { display: flex; justify-content: space-between; gap: 24px; padding-top: 22px; font-size: 15px; }
-
-/* ── Film ────────────────────────────────────────── */
-.film { position: relative; margin: 200px 0 0; }
-.film__mark {
-  position: absolute; left: 50%; top: 0; z-index: 0;
-  font-weight: 300; font-size: 24vw; line-height: 0.8; white-space: nowrap;
-  color: var(--red); pointer-events: none; will-change: transform, filter;
+/* ── Hero: one sentence over the film (canvas Hero 7) ── */
+/* The hero paints its own paper: the difference blend needs something light behind the text,
+   and the page-transition wrapper can isolate it from the body's background. */
+.hero {
+  position: relative; overflow: hidden; background: var(--paper);
+  height: calc(100vh - 72px); height: calc(100svh - 72px); min-height: 560px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding-bottom: 22px;
 }
-.film__frame { position: relative; z-index: 1; overflow: hidden; background: var(--ink); aspect-ratio: 16 / 9; }
-.film__frame video { width: 100%; height: 100%; object-fit: cover; }
-.film__caption { position: relative; z-index: 1; display: flex; justify-content: space-between; padding-top: 12px; font-size: 13px; }
+.hero__film {
+  /* Centred on the screen, not the hero: the hero starts under the 72px nav, so the screen's
+     middle is 36px above the hero's. */
+  position: absolute; left: 50%; top: calc(50% - 36px); translate: -50% -50%;
+  width: min(68%, calc((100vh - 72px) * 0.78 * 16 / 9));
+  width: min(68%, calc((100svh - 72px) * 0.78 * 16 / 9)); aspect-ratio: 16 / 9;
+  overflow: hidden; background: var(--ink);
+}
+.hero__film video { width: 100%; height: 100%; object-fit: cover; }
+.hero__h { position: relative; margin: 0; font-weight: 300; font-size: clamp(34px, 5.6vw, 84px); line-height: 1.02; letter-spacing: -0.02em; }
+.hero__line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* White in difference mode: near-black on paper, inverted over the film. No ancestor between
+   here and .hero may create a stacking context, or the blend stops seeing the film. */
+.hero__ink { display: inline-block; color: #fff; mix-blend-mode: difference; }
+.hero__ink em { font-style: italic; padding-right: 0.06em; margin-right: -0.06em; }
+.hero__mark { display: inline-block; margin-left: 0.25em; color: var(--red); white-space: nowrap; }
+/* High-contrast modes force the text and paper colours but keep the blend, which in a light
+   theme turns the headline white on white. Drop the blend there. */
+@media (forced-colors: active) { .hero__ink { mix-blend-mode: normal; color: CanvasText; } }
+.hero__meta { position: relative; margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+
+/* ── Hero: two photographs, full bleed (canvas Hero C, after Straker's) ── */
+/* Pulled up under the nav's 72px slot so the photos start at the top of the screen. It must not
+   become a stacking context with the nav (no z-index here), or the nav's blend stops seeing it. */
+.hpair {
+  position: relative; overflow: hidden; background: var(--ink); color: #fff;
+  margin-top: -72px; height: 100vh; height: 100svh; min-height: 560px;
+}
+.hpair__photos { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hpair__photo { overflow: hidden; }
+.hpair__photo img { width: 100%; height: 100%; object-fit: cover; }
+.hpair__dim { position: absolute; inset: 0; background: rgba(20, 16, 14, 0.28); }
+/* Bottom left, stopping short of the red ( . ) in the bottom-right corner. */
+.hpair__meta {
+  position: absolute; left: var(--gutter); right: calc(var(--gutter) + 72px); bottom: 28px; margin: 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; letter-spacing: 0.12em; line-height: 1.5;
+}
+/* Over the hero photos the nav's page links are plain white, not blended (the blend comes out a
+   muddy grey on light photos). The logo is untouched and stays red. A soft shadow keeps the white
+   readable on the pale parts of a photo. */
+html[data-nav-over-hero] .nav__links { mix-blend-mode: normal; color: #fff; text-shadow: 0 0 14px rgba(20, 16, 14, 0.35); }
+/* Home hero only: a bigger logo while the photos are behind the nav, easing back to 92px once
+   they scroll away. --lw is its width; the logo is 4:1, so padding-top keeps its middle on the
+   links' middle (36px). Phones get what fits beside the four words (64px at 320 wide). */
+html[data-nav-over-hero] .nav__logo { --lw: clamp(92px, 24vw, 200px); padding-top: calc(36px - var(--lw) / 8); padding-bottom: 0; }
+html[data-nav-over-hero] .nav__logo img { width: var(--lw); }
+@media (max-width: 600px) {
+  html[data-nav-over-hero] .nav__logo { --lw: clamp(64px, calc(100vw - 263px), 112px); }
+}
+.hpair__meta { text-shadow: 0 0 14px rgba(20, 16, 14, 0.35); }
+/* If the scripts never arrive (a stale page after a redeploy), Motion's hidden starting styles
+   would leave the first screen an empty dark box. Animations outrank inline styles, so this shows
+   it anyway; by 7s the real reveal has long finished (loader ~3.7s + reveal ~2s) at the same values. */
+.hpair [data-reveal] { animation: hpair-failsafe 0.01s linear 7s forwards; }
+@keyframes hpair-failsafe { to { clip-path: none; opacity: 1; transform: none; } }
+.hpair__mark { position: absolute; right: var(--gutter); bottom: 26px; color: var(--red); font-size: 22px; font-weight: 500; letter-spacing: 0.04em; line-height: 1; }
+@media (max-width: 760px) {
+  .hpair__photos { grid-template-columns: minmax(0, 1fr); }
+  .hpair__photo + .hpair__photo, .hpair__sep { display: none; }
+  .hpair__meta { right: calc(var(--gutter) + 56px); }
+  .hpair__meta > span:last-child { flex-basis: 100%; }
+}
+
 
 /* ── Statement ───────────────────────────────────── */
 .statement { padding-top: 160px; }
@@ -183,6 +261,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .badge { transition: opacity 0.4s var(--ease), visibility 0.4s; }
 html[data-footer="in"] .badge { opacity: 0; visibility: hidden; }
+/* The home hero already carries a red ( . ) bottom left, so the badge waits until it has scrolled away. */
+html[data-nav-over-hero] .badge { opacity: 0; visibility: hidden; }
 .badge__label { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); opacity: 0; transform: translateX(6px); transition: opacity 0.3s, transform 0.3s; }
 .badge:hover .badge__label, .badge:focus-visible .badge__label { opacity: 1; transform: none; }
 .badge__mark { font-size: 30px; font-weight: 500; line-height: 1; }
@@ -205,7 +285,15 @@ html[data-footer="in"] .badge { opacity: 0; visibility: hidden; }
 /* "leaving" keeps it rendered while the paper lifts away; only "done" removes it. */
 html[data-intro="done"] .loader { display: none; }
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--paper); cursor: pointer; }
-.loader__mark { color: var(--red); font-weight: 300; font-size: clamp(96px, 18vw, 260px); line-height: 1; }
+.loader__photos { position: absolute; left: 50%; top: 50%; width: clamp(160px, 22vw, 300px); aspect-ratio: 2 / 3; translate: -50% -50%; overflow: hidden; }
+.loader__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+/* Each photo wipes up over the one before it, settling from a slight zoom. */
+.loader__photo[data-on] { visibility: visible; animation: loader-photo 0.5s var(--ease) both; }
+@keyframes loader-photo {
+  from { clip-path: inset(100% 0 0 0); transform: scale(1.08); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+.loader__logo { width: clamp(200px, 34vw, 480px); height: auto; }
 
 /* ── Menu page ───────────────────────────────────── */
 .menu-head { padding: 96px var(--gutter) 120px; }
@@ -233,6 +321,15 @@ html[data-intro="done"] .loader { display: none; }
 .gal-switch__thumb { position: absolute; inset: 0; border-radius: 999px; background: #fff; box-shadow: 0 1px 1px rgba(35, 31, 32, 0.06), 0 3px 8px rgba(35, 31, 32, 0.1), 0 0 0 0.5px rgba(35, 31, 32, 0.04); }
 .gal-switch__btn svg { position: relative; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: scale 0.2s var(--ease); }
 .gal-switch__btn svg[data-filled="true"] { fill: currentColor; }
+/* Hover: each icon moves its own pieces. The grid's tiles shrink in a ripple from the top-left;
+   the collage's pieces drift apart. Transitions, not keyframes, so leaving mid-way eases back. */
+.gal-switch__btn rect { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; stroke-width: 1.333px; /* = 1.6 units at 20px, now in screen px */ transition: scale 0.35s var(--ease), translate 0.35s var(--ease); }
+/* Only the button you can switch to reacts; the selected one does nothing on click. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gal-switch__btn svg[data-icon="sheet"] rect { transition-delay: calc(var(--i) * 25ms); }
+  .gal-switch__btn:not([aria-pressed="true"]):hover svg[data-icon="sheet"] rect { scale: 0.8; }
+  .gal-switch__btn:not([aria-pressed="true"]):hover svg[data-icon="collage"] rect { translate: calc(var(--dx) * 1.4px) calc(var(--dy) * 1.4px); }
+}
 
 .gal { position: relative; padding-bottom: 40px; container-type: inline-size; }
 .gal__ghost { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -257,15 +354,6 @@ html[data-intro="done"] .loader { display: none; }
 /* Contact sheet: equal frames, in full colour. */
 .gal--sheet .gal__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 24px; }
 .gal--sheet .gal__box { aspect-ratio: 4 / 5; }
-/* Hover: each icon moves its own pieces. The grid's tiles shrink in a ripple from the top-left;
-   the collage's pieces drift apart. Transitions, not keyframes, so leaving mid-way eases back. */
-.gal-switch__btn rect { transform-box: fill-box; transform-origin: center; vector-effect: non-scaling-stroke; stroke-width: 1.333px; /* = 1.6 units at 20px, now in screen px */ transition: scale 0.35s var(--ease), translate 0.35s var(--ease); }
-/* Only the button you can switch to reacts; the selected one does nothing on click. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .gal-switch__btn svg[data-icon="sheet"] rect { transition-delay: calc(var(--i) * 25ms); }
-  .gal-switch__btn:not([aria-pressed="true"]):hover svg[data-icon="sheet"] rect { scale: 0.8; }
-  .gal-switch__btn:not([aria-pressed="true"]):hover svg[data-icon="collage"] rect { translate: calc(var(--dx) * 1.4px) calc(var(--dy) * 1.4px); }
-}
 .gal--sheet .gal__kind { color: var(--muted); }
 
 .gal-coda { padding-top: 180px; padding-bottom: 160px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
@@ -284,14 +372,53 @@ html[data-intro="done"] .loader { display: none; }
   .gal--sheet .gal__kind { display: none; }
 }
 
+/* ── Journal ─────────────────────────────────────── */
+.journal-line { display: flex; justify-content: space-between; gap: 24px; padding-top: 40px; font-size: 15px; }
+.jcard { display: flex; flex-direction: column; gap: 14px; }
+.jcard .reveal-img img { transition: scale 1.2s var(--ease); }
+.jcard:hover .reveal-img img { scale: 1.03; }
+.jcard__text { display: flex; flex-direction: column; gap: 10px; }
+.jcard__meta { font-size: 14px; color: var(--muted); }
+.jcard__title { margin: 0; font-weight: 400; font-size: 28px; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; transition: color 0.25s; }
+.jcard:hover .jcard__title { color: var(--red); }
+.jcard__dek { margin: 0; font-size: 16px; color: var(--soft); }
+.jlead { display: block; }
+.jlead__text { padding-top: 28px; }
+.jlead__meta { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--muted); }
+.jlead__title { font-weight: 300; font-size: clamp(40px, 4.45vw, 64px); line-height: 1; letter-spacing: -0.02em; }
+.journal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 72px 32px; }
+
+.post-head { padding-top: 96px; padding-bottom: 64px; gap: 24px; }
+.post-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+.post-head__title { margin: 0; max-width: 12ch; font-weight: 300; font-size: clamp(52px, 6.7vw, 96px); line-height: 0.95; letter-spacing: -0.03em; text-wrap: balance; }
+.post-head__dek { margin: 0; max-width: 42ch; font-size: 21px; line-height: 1.35; }
+.post-aside { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 15px; }
+.post-body { font-size: 20px; line-height: 1.6; }
+.post-body p { margin: 0 0 1.2em; }
+.post-body .post-pull { margin: 1.2em 0; font-size: 40px; line-height: 1.1; letter-spacing: -0.01em; }
+.post-pair__low { margin-top: 120px; }
+.post-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 28px; }
+.post-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.post-next__head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: 14px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.post-next__head a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 900px) {
+  .journal-line { flex-direction: column; gap: 4px; }
+  .journal-grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .post-body { font-size: 18px; }
+  .post-body .post-pull { font-size: 30px; }
+  .post-pair__low { margin-top: 0; }
+}
+
 /* ── Small screens ───────────────────────────────── */
 @media (max-width: 900px) {
   .grid12, .pair { grid-template-columns: minmax(0, 1fr) !important; row-gap: 24px; }
   .grid12 > * { grid-column: auto !important; margin-left: 0 !important; margin-right: 0 !important; }
-  .masthead__line { flex-direction: column; gap: 4px; }
-  .masthead__line .opt { display: none; }
   .statement__big, .menus__list { font-size: 26px; }
-  .film { margin-top: 120px; }
+  /* Phones: full-width film, sitting low enough that the first line of the sentence crosses it,
+     and the address line stops short of the corner ( . ) booking badge. */
+  .hero__film { width: calc(100% - 2 * var(--gutter)); top: auto; bottom: 120px; translate: -50% 0; }
+  .hero__meta { padding-right: 64px; }
   .collage .float { margin-top: 16px !important; }
   .press-row { grid-template-columns: minmax(0, 1fr); }
   .press-row .opt { display: none; }
@@ -304,6 +431,6 @@ html[data-intro="done"] .loader { display: none; }
 }
 
 /* If the scripts never arrive (JS off, a stale page after a redeploy), the intro must not cover
-   the site forever. The real loader is gone in about 2.3s; this only fires if it is still up at 4s. */
-html[data-intro="play"] .loader { animation: loader-failsafe 0.01s linear 4s forwards; }
+   the site forever. The real loader is gone in about 3.7s at most; this only fires if it is still up at 5s. */
+html[data-intro="play"] .loader { animation: loader-failsafe 0.01s linear 5s forwards; }
 @keyframes loader-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
