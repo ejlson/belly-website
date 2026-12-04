@@ -23,7 +23,7 @@ export default function Home() {
             />
             <Reveal delay={0.2}>
               <p className="soft" style={{ margin: 0, maxWidth: "46ch" }}>
-                Belly is the latest from the Maginhawa Group, founded by Omar Shah. Come for a glass of wine, a long lunch, or a full evening feast.
+                From the Maginhawa Group and founder Omar Shah. Pull up a stool for a glass, a long lunch, or the full feast.
               </p>
             </Reveal>
           </div>

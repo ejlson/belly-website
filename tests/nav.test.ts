@@ -195,9 +195,9 @@ describe("nav CSS", () => {
     expect(css).not.toMatch(/\.nav__logo[^{,]*\{[^}]*(mix-blend-mode|filter)/);
   });
 
-  it("tucks the logo and links away only when hidden and not keyboard-focused", () => {
+  it("tucks the logo, links and Book tag away only when hidden and not keyboard-focused", () => {
     expect(css).toMatch(
-      /\.nav\[data-hidden="true"\]:not\(:has\(:focus-visible\)\) :is\(\.nav__logo, \.nav__links\)\s*\{\s*translate:\s*0 -100%;?\s*\}/,
+      /\.nav\[data-hidden="true"\]:not\(:has\(:focus-visible\)\) :is\(\.nav__logo, \.nav__links, \.nav__book\)\s*\{\s*translate:\s*0 -100%;?\s*\}/,
     );
   });
 

@@ -15,8 +15,8 @@ const links = [
 
 /**
  * Navbar 7 from the canvas: the small red logo top left; Menu, Story, Gallery, Journal and
- * Book ( . ) top right. Nothing else. On phones Book steps out, because the ( . ) badge
- * in the corner does the same job.
+ * Book, a red tag like the hero chips, top right. Nothing else. On phones Book steps out, because the ( . ) badge in the
+ * corner does the same job.
  *
  * It tucks away while you scroll down and comes back the moment you scroll up.
  */
@@ -39,10 +39,11 @@ export default function Nav() {
             {l.label}
           </Link>
         ))}
-        <button type="button" className="nav__book" onClick={open}>
-          Book <span className="pdot" aria-hidden="true">( . )</span>
-        </button>
       </nav>
+      {/* Outside .nav__links so the links' difference blend doesn't turn the red tag cyan. */}
+      <button type="button" className="nav__book" onClick={open}>
+        <span>Book</span>
+      </button>
     </header>
   );
 }

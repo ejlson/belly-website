@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#fdfbf6"/>
-  <path d="M20 12 C10 22 10 42 20 52" fill="none" stroke="#e01200" stroke-width="5" stroke-linecap="round"/>
-  <path d="M44 12 C54 22 54 42 44 52" fill="none" stroke="#e01200" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="32" cy="44" r="4.5" fill="#e01200"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -238 1393 1393">
+  <!-- ( . ) in Gertie Black, outlined from the font (favicons can't load web fonts). Transparent background. -->
+  <g fill="#e01200" transform="matrix(1 0 0 -1 0 809)">
+    <path transform="translate(-8 0)" d="M354 809C149 744 8 569 8 350C8 131 149 -44 354 -109L399 -59C310 67 279 187 279 350C279 513 310 633 399 759Z"/>
+    <path transform="translate(423 0)" d="M233 -10C371 -10 459 57 459 163C459 269 371 335 233 335C95 335 8 269 8 163C8 57 95 -10 233 -10Z"/>
+    <path transform="translate(918 0)" d="M49 809 4 759C93 633 124 513 124 350C124 187 93 67 4 -59L49 -109C254 -44 395 131 395 350C395 569 254 744 49 809Z"/>
+  </g>
 </svg>

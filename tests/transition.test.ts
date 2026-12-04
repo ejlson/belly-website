@@ -41,14 +41,13 @@ describe("page transition", () => {
     expect(template).not.toMatch(/fill:/);
   });
 
-  it("SPEC item 10 matches the duration and rise distance in the template", () => {
+  it("the SPEC page transitions item matches the duration and rise distance in the template", () => {
     const duration = template.match(/const DURATION = (\d+)/)?.[1];
     const rise = template.match(/const RISE = (\d+)/)?.[1];
     expect(duration, "DURATION in template").toBeDefined();
     expect(rise, "RISE in template").toBeDefined();
-    const item = read("SPEC.md").match(/^10\.\s.*$/m)?.[0];
-    expect(item, "SPEC.md item 10").toBeDefined();
-    expect(item).toMatch(/page transitions/i);
+    const item = read("SPEC.md").match(/^\d+\.\s+\*\*Page transitions\*\*.*$/im)?.[0];
+    expect(item, "SPEC.md page transitions item").toBeDefined();
     expect(item).toContain(`${duration}ms`);
     expect(item).toContain(`${rise}px`);
   });

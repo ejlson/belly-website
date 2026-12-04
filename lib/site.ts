@@ -2,7 +2,7 @@
 export const site = {
   name: "Belly Bistro",
   description:
-    "A Michelin Selected French–Filipino bistro on Kentish Town Road, London. Wood-fire cooking, seasonal produce and natural wine.",
+    "Belly is an independent restaurant in London, reworking classic French bistro cooking through a distinctly Filipino lens. Michelin Selected, on Kentish Town Road.",
   address: { line1: "157 Kentish Town Road", city: "London", postcode: "NW1 8PD" },
   phone: "020 7424 9671",
   email: "belly@mgnhw.com",

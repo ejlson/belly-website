@@ -30,10 +30,9 @@ Animations use transform and opacity only, with ease-out curves `cubic-bezier(.2
 6. **Image reveals**: a clip-path mask wipes up from the bottom as each image enters, with a slight scale settle. Parallax on the photo pair and the overlapping collage.
 7. **Menus index**: links slide on hover, and a preview photo follows the cursor.
 8. **Menu page**: dishes stagger in by section, and prices count up the first time they come into view.
-9. **Custom cursor**: a small red dot that grows to a ring over links (fine pointers only, hidden on touch).
-10. **Page transitions**: the new page fades up 12px from the paper (700ms, soft ease-out).
-11. **Footer**: the large white BELLY slides up as the footer comes into view.
-12. **Reduced motion**: Lenis is off, there is no loader, everything is static and visible, and the film shows its poster.
+9. **Page transitions**: the new page fades up 12px from the paper (700ms, soft ease-out).
+10. **Footer**: the large white BELLY slides up as the footer comes into view.
+11. **Reduced motion**: Lenis is off, there is no loader, everything is static and visible, and the film shows its poster.
 
 ## Done means
 - `npm run typecheck`, `npm run lint` and `npm run build` pass. The static export lands in `out/`.
@@ -66,6 +65,71 @@ Built from canvas page "Journal (blog) — five options": the listing follows **
 - Two press posts share 12.12.2025 (Hot Dinners, Square Meal); they keep the CMS order.
 - The old stand-in posts (kinilaw, steak, caldereta and so on) were removed. They are in git history (commit 61f6a66) if they should be entered in Sanity.
 - The home page's press list (`lib/press.ts`) is still hard-coded and not from Sanity.
+
+## Site photos in the CMS (planned 3 Dec 2026, not built yet)
+Goal: whoever edits the shared Studio (maginhawa.sanity.studio) can change every photo on the Belly site, the hero film and the Michelin badge, without touching code. A publish rebuilds the Belly site only. This works the same way as the Journal and the other sites' menus: the site pulls at build time, commits a snapshot, and visitors never touch Sanity.
+
+### Decisions
+| Question | Answer |
+|---|---|
+| Shape | One fixed document, **Belly – site photos** (id `bellyPhotos`), used by Belly only. It can't be created, duplicated, deleted or unpublished, like the menus and the job board. |
+| Granularity | One field per spot on the site, grouped by page. Each spot has its own photo and alt text, so changing one never changes another, even where the same photo is used today. |
+| Gallery | A free list: editors add, remove and reorder photos, with a title, category (Room / Kitchen / Plates / Bar) and alt text for each. The collage layout is generated from the list (see below). |
+| In the CMS | Every photo, the loader photos, the hero film and its poster, and the Michelin badge |
+| Stays in code | The BELLY wordmark (live text in Gertie from the Adobe Fonts kit, `components/Wordmark.tsx`), all copy, colours, layout and motion |
+| Alt text | Required on every spot. The Michelin badge and the hero poster are decorative. |
+| Cropping | Every photo field has a hotspot. The pull asks Sanity for the exact shape each spot needs (for example 2:3 or 3:2), centred on the hotspot, so any upload fits and the layout never breaks. |
+
+### Spots (document fields)
+| Group | Field | Shape | Used in |
+|---|---|---|---|
+| Home | `heroPair` (2: left, right) | as shot, cropped to the hero | `components/HeroPair.tsx` |
+| Home | `heroFilm` (mp4, ≤ 15 MB) + `heroPoster` | 16:9 | `components/HeroSentence.tsx`; the poster is also the social share image (`app/layout.tsx`) |
+| Home | `kitchenPair` (2) | as now | `app/page.tsx` image pair |
+| Home | `menusPhoto` | 2:3 | `app/page.tsx` beside "Our menus" |
+| Home | `menusPreview` (Food, Drinks, Wine) | as now | `components/MenusIndex.tsx` hover previews |
+| Home | `collageLarge`, `collageSmall` | 3:2, portrait | `app/page.tsx` "The room" collage |
+| Home + Story | `michelin` (PNG with transparency, or SVG) | square | `app/page.tsx` press, `app/story/page.tsx` |
+| Menu | `menuPair` (2), `winePhoto` | as now | `app/menu/page.tsx` |
+| Story | `founder`, `storySecond` | as now | `app/story/page.tsx` |
+| Booking | `bookingPhoto` | as now | `components/Booking.tsx` |
+| Loader | `loader` (list, 4–10, in order) | saved at 426×640 | `components/Loader.tsx` |
+| Gallery | `gallery` (list, 6–40) | as shot | `lib/gallery.ts`, `components/GalleryView.tsx` |
+
+Every field is required, so the build can't be shipped with a hole in a page. The section photos in `lib/menu.ts` (`food[].image`) aren't shown anywhere, so they're removed rather than moved.
+
+### How it works
+**1. Studio** (`studio-maginhawa-group`, its own branch and PR)
+- `schemaTypes/bellyPhotos.ts`: the fields above, in field groups by page, with hotspots, required alt text, and accepted types (JPEG, WebP, PNG; MP4 for the film), plus a size limit on the film.
+- Add it to `schemaTypes/index.ts` and to `FIXED_TYPES` in `sanity.config.ts`. Add a **Belly – site photos** entry to `structure.ts`.
+- `migration/import-belly-photos.mjs`: uploads today's files from `Belly/website/public/img`, `public/img/loader` and `public/video` with their current alt text and gallery titles and categories, so the first build looks exactly like today.
+- `webhook-relay/src/index.ts`: `sitesFor` sends `type == "bellyPhotos"` to `["belly"]`, with a test.
+- Write the Studio's own `SPEC-belly-photos.md`, then run `sanity deploy`.
+
+**2. Belly site** (this repository)
+- `lib/cms.json`: a second query, for the `bellyPhotos` document.
+- `scripts/pull-cms.mjs`: pull that document too, in the same safe way (only Sanity's CDN for this project, content-hash file names, size limits, and an atomic swap of the old set). Crop each spot to its shape using the editor's hotspot (with `@sanity/image-url`, a dev dependency). Save the loader photos at 426×640. Allow PNG for the badge and MP4 for the film (with its own size limit). Write `lib/photos.snapshot.json`. Fail loudly if the document is missing or a required field is empty.
+- `lib/site.ts`: `img`, `film` and `loaderPhotos` read from the snapshot. Each spot carries its own `src`, `width`, `height` and `alt`, and the pages and components stop hard-coding alt text.
+- Remove the photos and the film from `public/img` and `public/video` once they come from `public/cms/`. The logo is text now, so there is no logo image to keep.
+
+**3. Gallery collage, generated**
+- The contact sheet works with any number of photos as it is.
+- The collage gets a layout function in `lib/gallery.ts` that places photos in a repeating pattern of staggered rows taken from the current hand-placed design, choosing each frame's size by orientation (portrait or landscape). The numbering ("01"…) follows list order.
+- Tests check that for mixes of 6–40 photos in any orientation, nothing overlaps, nothing leaves the frame, and `collageHeight` covers the lowest caption. This replaces the fixed "thirteen photos" tests.
+- The generated collage is compared in the browser with the current one. With today's 13 photos it should look close to the design on the canvas.
+
+**4. Rebuilds**
+The relay routes Belly publishes once `HOOK_BELLY` is set. That needs Belly deployed on Cloudflare first, which is still open. Until then, run `npm run pull-cms` and redeploy by hand.
+
+### Done means
+- Studio: typecheck, lint, the relay tests and `sanity build` pass. The import has run, and the document is checked in the Studio.
+- Belly: typecheck, lint, the tests and `npm run build` pass. Every page has been checked at desktop and phone widths, and it looks the same as before the change. The gallery has been checked with 6, 13 and 30 photos in a test dataset or with a fixture.
+- The tester and reviewer agents have run on both repositories.
+
+### Needs the owner
+- **Sanity webhook filter**: add `_type == "bellyPhotos"` to the webhook's filter (sanity.io/manage → API → Webhooks). The projection already sends the type, which the relay uses for menus.
+- **Belly deployment and `HOOK_BELLY`**: as above.
+- **Bandwidth**: the film is 4.9 MB and is pulled once per build, not per visitor, so the cost is small. Video over 15 MB is refused.
 
 ## Menu from the CMS, added 3 Dec 2026
 The food and drinks menus moved into the shared Sanity CMS (Studio: Menus → Belly menus), as BUNSO, Café Mama, Bintang and Guanabana did before.

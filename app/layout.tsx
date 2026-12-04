@@ -3,7 +3,6 @@ import { Newsreader } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { BookingProvider } from "@/components/Booking";
-import Cursor from "@/components/Cursor";
 import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
 import { INTRO_KEY } from "@/lib/intro";
@@ -42,11 +41,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-GB" className={newsreader.variable} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         {/* Adobe Fonts kit: Gertie, the face of the BELLY wordmark (components/Wordmark.tsx). */}
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="" />
         <link rel="preconnect" href="https://p.typekit.net" />
         <link rel="stylesheet" href="https://use.typekit.net/pev2vne.css" />
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         {/* Without JavaScript nothing would ever reveal: show everything and drop the loader. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}.loader{display:none!important}`}</style>
@@ -62,7 +61,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Nav />
             <main id="main">{children}</main>
             <Footer />
-            <Cursor />
           </BookingProvider>
         </MotionConfig>
       </body>
