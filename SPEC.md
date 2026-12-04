@@ -45,7 +45,7 @@ CMS, the shop/cart, analytics, a Cloudinary image CDN, and deployment itself (st
 ## Open content items
 - Hours conflict on the current site. The footer says Wed–Fri 5–11pm; the reservations page says 5–10pm. The footer hours are used.
 - The wine list isn't in the CMS. It is typed into `lib/wine.ts` from the list at bellylondon.com/wine ("Drinks 04.26"); edit that file when it changes.
-- One press item ("Where Wood-Fire Cooking Meets Filipino Soul") has no publication name.
+- The press list on Story (`lib/press.ts`) was checked against the original articles on 4 Dec 2026. "Where Wood-Fire Cooking Meets Filipino Soul" is Secret London. bellylondon.com's Nudge post linked to the Independent by mistake; the Nudge review is thenudge.com/belly. The Independent piece could not be read, so its date is unconfirmed.
 
 ## Journal (blog), added 3 Dec 2026
 Built from canvas page "Journal (blog) — five options": the listing follows **Journal 2 — lead story + three-up grid** (`Journal-2-Feature.dc.html`) without the ( . ) divider; each post follows **Article** (`Journal-Article.dc.html`).
