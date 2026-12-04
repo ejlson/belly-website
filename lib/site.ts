@@ -17,6 +17,16 @@ export const site = {
     { days: "Sun", time: "12:00 — 22:30" },
   ],
   lunch: "Lunch on Saturday and Sunday, 12:00 — 14:30",
+  /**
+   * The legal entity behind the site. UK company websites must show the registered name,
+   * number and registered office (Companies Act 2006). The footer and privacy notice show
+   * these once filled in; until then they are left out rather than guessed.
+   */
+  company: {
+    name: "",
+    number: "",
+    registeredOffice: "",
+  },
 } as const;
 
 /**

@@ -271,6 +271,10 @@ html[data-nav-over-hero] .nav__logo .wordmark { --wm: var(--lw); }
 .footer__logo .wordmark { --wm: 200px; }
 .footer__credit { grid-column: 10 / span 3; grid-row: 2; align-self: end; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .footer__credit p { margin: 0; }
+/* Company details and legal links: a quiet muted line under everything. */
+.footer__legal { grid-column: 1 / -1; grid-row: 3; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 12px; line-height: 18px; color: var(--muted); }
+.footer__legal a { display: inline-flex; align-items: center; min-height: 28px; margin: -5px 0; }
+.footer__legal a:hover { color: var(--red); }
 .footer__mark { display: block; flex: 0 0 48px; width: 48px; height: 32px; margin-bottom: 1px; color: var(--red); }
 @media (max-width: 760px) {
   .footer { padding: 48px 20px 20px; }
@@ -280,6 +284,7 @@ html[data-nav-over-hero] .nav__logo .wordmark { --wm: var(--lw); }
   .footer__logo { grid-column: 1 / -1; }
   .footer__logo .wordmark { --wm: 150px; }
   .footer__credit { grid-column: 1 / -1; grid-row: 3; }
+  .footer__legal { grid-row: 4; }
 }
 /* Touch: rows grow to the 28px target so taps never land on the neighbouring link. */
 @media (max-width: 760px), (pointer: coarse) {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import BellyMark from "./BellyMark";
 import { useBooking } from "./Booking";
-import { footerPages as pages, telHref } from "@/lib/footer";
+import { companyLine, footerLegal, footerPages as pages, telHref } from "@/lib/footer";
 import { site } from "@/lib/site";
 import Wordmark from "./Wordmark";
 
@@ -15,6 +15,7 @@ import Wordmark from "./Wordmark";
 export default function Footer() {
   const { open } = useBooking();
   const tel = telHref(site.phone);
+  const company = companyLine(site.company);
   const creditRef = useRef<HTMLDivElement>(null);
 
   // The fixed "Book ( . )" corner badge would sit on the footer's own ( . ); hide it only while
@@ -61,6 +62,12 @@ export default function Footer() {
             <p>A Maginhawa Group<br />restaurant</p>
             <BellyMark className="footer__mark" />
           </div>
+          <p className="footer__legal">
+            {company ? <span>{company}</span> : null}
+            {footerLegal.map((l) => (
+              <Link key={l.href} href={l.href}>{l.label}</Link>
+            ))}
+          </p>
         </div>
       </footer>
     </div>

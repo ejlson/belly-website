@@ -4,11 +4,17 @@ import { Reveal, RevealImage, Words } from "@/components/Reveal";
 import { ReserveButton } from "@/components/ReserveButton";
 import Wordmark from "@/components/Wordmark";
 import { photo, pic } from "@/lib/photos";
+import { restaurantJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export default function Home() {
   return (
     <>
+      {/* Restaurant facts for search results (address, hours, phone), built from lib/site.ts. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(restaurantJsonLd(photo.shareImage.src)).replace(/</g, "\\u003c") }}
+      />
       {/* Hero C from the canvas (after Straker's): two photographs, full bleed, under our nav */}
       <HeroPair />
 
