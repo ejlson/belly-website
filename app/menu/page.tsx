@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import CountUp from "@/components/CountUp";
 import { Reveal, RevealImage } from "@/components/Reveal";
 import Wordmark from "@/components/Wordmark";
-import { drinks, food, type Dish } from "@/lib/menu";
+import { drinks, food, formatPrice, type Dish } from "@/lib/menu";
+import { wine, type Wine } from "@/lib/wine";
 import { photo, pic } from "@/lib/photos";
 
 export const metadata: Metadata = {
@@ -22,6 +23,32 @@ function DishList({ items }: { items: Dish[] }) {
               {d.price !== null ? <CountUp value={d.price} /> : null}
             </span>
             {d.desc ? <span className="dish__desc">{d.desc}</span> : null}
+          </Reveal>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Glass 75ml £10 · Carafe £27 · Bottle £57", with Coravin pours marked. */
+function winePrices(w: Wine): string {
+  const parts = [
+    w.glass !== undefined ? `Glass${w.glassSize ? ` ${w.glassSize}` : ""} £${formatPrice(w.glass)}` : null,
+    w.carafe !== undefined ? `Carafe £${formatPrice(w.carafe)}` : null,
+    `Bottle £${formatPrice(w.bottle)}`,
+  ].filter(Boolean);
+  return (w.coravin ? "Coravin · " : "") + parts.join(" · ");
+}
+
+function WineList({ items }: { items: Wine[] }) {
+  return (
+    <ul className="dishes">
+      {items.map((w, i) => (
+        <li key={w.name}>
+          <Reveal className="dish" y={18} delay={Math.min(i * 0.05, 0.35)}>
+            <span className="dish__name">{w.name}</span>
+            <span className="dish__desc">{w.region} · {w.grapes}</span>
+            <span className="wine__prices">{winePrices(w)}</span>
           </Reveal>
         </li>
       ))}
@@ -100,10 +127,18 @@ export default function MenuPage() {
             </Reveal>
             <Reveal delay={0.2}>
               <p className="muted" style={{ margin: 0, fontSize: 15, borderTop: "1px solid var(--line)", paddingTop: 14 }}>
-                Ask us for the list by the glass and by the bottle.
+                By the glass, carafe and bottle. Coravin wines are poured by the glass from a bottle that stays sealed.
               </p>
             </Reveal>
           </div>
+        </div>
+        <div className="wine-list">
+          {wine.map((sec) => (
+            <div key={sec.id} id={sec.id} className="centred" style={{ gap: 20 }}>
+              <h3 className="cap" style={{ margin: 0, fontWeight: 400 }}>{sec.title}</h3>
+              <WineList items={sec.wines} />
+            </div>
+          ))}
         </div>
       </section>
 

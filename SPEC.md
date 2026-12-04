@@ -44,7 +44,7 @@ CMS, the shop/cart, analytics, a Cloudinary image CDN, and deployment itself (st
 
 ## Open content items
 - Hours conflict on the current site. The footer says Wed–Fri 5–11pm; the reservations page says 5–10pm. The footer hours are used.
-- The wine list isn't published as text, so the menu shows a placeholder.
+- The wine list isn't in the CMS. It is typed into `lib/wine.ts` from the list at bellylondon.com/wine ("Drinks 04.26"); edit that file when it changes.
 - One press item ("Where Wood-Fire Cooking Meets Filipino Soul") has no publication name.
 
 ## Journal (blog), added 3 Dec 2026
@@ -140,7 +140,7 @@ The food and drinks menus moved into the shared Sanity CMS (Studio: Menus → Be
 | Pull | `scripts/pull-cms.mjs` also writes `lib/menu.snapshot.json` (committed). It fails the build if either menu is missing or malformed. Dishes ticked "Hide for now" are left out. |
 | Adapter | `lib/menu.ts` turns the snapshot into `food` and `drinks` sections. Prices: one figure, or empty for a market price ("see the board"). Marks: the Studio's Vegetarian → (V), Vegan → (VG). |
 | Page | The section links come from the food headings; anchors are made from the heading (`#small-plates`, `#large-plates`, `#sides`), kept unique and never `#drinks` or `#wine`. The first drinks section leads; the rest sit two across. |
-| Stays in code | The photos, the wine paragraph (no published wine list), and the allergen and service-charge note. |
+| Stays in code | The photos, the wine list (`lib/wine.ts`), and the allergen and service-charge note. |
 
 ## Site photos from the CMS, added 3 Dec 2026
 Every photo on the site now comes from one document in the shared Studio, **Belly – site photos** (`bellyPhotos`; schema in `studio-maginhawa-group/schemaTypes/bellyPhotos.ts`, see its `SPEC-belly-photos.md`). The film hero's film and poster (`HeroSentence`, not on a page today) stay in `public/img` and `public/video`; the logo is live text (`Wordmark`).

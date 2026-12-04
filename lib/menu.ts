@@ -1,13 +1,14 @@
 import cms from "./cms.json";
 import snapshot from "./menu.snapshot.json";
+import { wine } from "./wine";
 
 /* The menus, from the Maginhawa Group's shared Sanity CMS (Studio: Menus ->
    Belly menus -> Food, Drinks). `npm run pull-cms` (scripts/pull-cms.mjs)
    fetches the two published menu documents into lib/menu.snapshot.json; this
    file turns that snapshot into the shapes app/menu/page.tsx uses.
 
-   What stays in code, on the page: the photos, the wine paragraph (there is no
-   published wine list), and the allergen and service-charge note. */
+   What stays in code: the photos, the wine list (lib/wine.ts; it is not in the
+   CMS), and the allergen and service-charge note. */
 
 export type Dish = {
   name: string;
@@ -27,9 +28,10 @@ const MENUS = snapshot.menus as CmsMenu[];
 const [FOOD_ID, DRINKS_ID] = cms.menus.ids;
 
 /** Ids already on the page (the layout's <main id="main">, the "menu-h",
- *  "drinks-h" and "wine-h" headings and their sections), which a CMS heading
+ *  "drinks-h" and "wine-h" headings and their sections, and the wine list's
+ *  sections from lib/wine.ts), which a CMS heading
  *  must not take as its anchor or, with "-h", its heading id. */
-export const FIXED_ANCHORS = ["drinks", "wine", "main", "menu"];
+export const FIXED_ANCHORS = ["drinks", "wine", "main", "menu", ...wine.map((s) => s.id)];
 
 /** "Small plates" -> "small-plates": the section's link anchor on the page. */
 export function anchor(title: string): string {
