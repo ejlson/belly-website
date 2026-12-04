@@ -64,7 +64,6 @@ export default function MenuPage() {
       <section className="menu-head centred" aria-labelledby="menu-h">
         <Reveal className="centred">
           <Wordmark width="220px" />
-          <span className="dot" aria-hidden="true">( . )</span>
           <h1 id="menu-h" style={{ margin: 0, font: "inherit" }}>Menu</h1>
           <nav aria-label="Menu sections" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 24px", fontSize: 15 }}>
             {food.map((sec) => (
