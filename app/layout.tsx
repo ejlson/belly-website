@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   title: { default: "Belly Bistro — Kentish Town, London", template: "%s — Belly Bistro" },
   description: site.description,
   openGraph: { title: "Belly Bistro", description: site.description, images: [{ url: photo.shareImage.src, width: photo.shareImage.width, height: photo.shareImage.height }] },
+  // Google Search Console ownership for https://www.bellylondon.com/. Keep it: removing it unverifies the property.
+  verification: { google: "xqMoQVOXVxIkYCzMpQPGlnvQ04eJxtZuq53_F7Juznk" },
 };
 
 export const viewport: Viewport = { themeColor: "#fdfbf6" };
