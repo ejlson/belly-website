@@ -297,7 +297,7 @@ html[data-nav-over-hero] .nav__logo .wordmark { --wm: var(--lw); }
   position: fixed; right: var(--gutter); bottom: 20px; z-index: 45;
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; color: var(--red);
 }
-.badge { transition: opacity 0.4s var(--ease), visibility 0.4s; }
+.badge { transition: opacity 0.4s var(--ease), visibility 0.4s, bottom 0.4s var(--ease); }
 html[data-footer="in"] .badge { opacity: 0; visibility: hidden; }
 /* The home hero already carries a red ( . ) bottom left, so the badge waits until it has scrolled away. */
 html[data-nav-over-hero] .badge { opacity: 0; visibility: hidden; }
@@ -313,6 +313,96 @@ html[data-nav-over-hero] .badge { opacity: 0; visibility: hidden; }
 }
 .panel__close { align-self: flex-end; min-height: 44px; }
 .panel img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-top: auto; }
+
+/* ── Cookie banner and consent control ────────── */
+/* A frosted ink card bottom left, z 50: over the badge (45) and nav (40), under the booking scrim
+   and panel (60/61) and the intro loader (100). Paper text needs 4.5:1 on the worst composite,
+   ink over paper: 62% ink measures 4.55:1 (too close), 72% measures 6.31:1, and the 78% notes
+   below 4.59:1. Over dark film the text is ~17:1. */
+.cookie {
+  position: fixed; left: var(--gutter); bottom: clamp(16px, 3vh, 28px); z-index: 50;
+  width: min(420px, calc(100vw - 2 * var(--gutter)));
+  padding: 16px; border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid color-mix(in srgb, var(--paper) 20%, transparent);
+  box-shadow: 0 12px 40px rgba(35, 31, 32, 0.18);
+  color: var(--paper);
+  animation: cookie-rise 0.45s var(--ease) both;
+}
+/* No glass, no see-through: without the blur the text could land on moving film. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cookie { background: var(--ink); }
+}
+/* Hidden while the booking panel is open, so it can't sit over it or catch Tab outside the dialog.
+   Booking.tsx sets data-booking-open on <html>; the :has() rule also covers the panel's exit slide. */
+html[data-booking-open] .cookie { visibility: hidden; }
+html:has(.panel) .cookie { visibility: hidden; }
+@keyframes cookie-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cookie { animation: none; } }
+
+.cookie__close {
+  display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 8px;
+  color: var(--paper); border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent); border-radius: 999px;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.cookie__close svg { width: 12px; height: 12px; }
+.cookie__close:hover { background: var(--paper); color: var(--ink); }
+.cookie :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.cookie__text { margin: 0 0 16px; font-size: 15px; line-height: 1.45; }
+.cookie__link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.cookie__link:hover { color: inherit; }
+
+.cookie__prefs { margin: 0 0 16px; border-top: 1px solid color-mix(in srgb, var(--paper) 20%, transparent); }
+.cookie__pref {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 20%, transparent);
+}
+/* The label wraps the box, so the name is part of the tap target. */
+.cookie__row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.cookie__row:has(:disabled) { cursor: default; }
+.cookie__name { font-size: 15px; font-style: italic; }
+.cookie__note { font-size: 13px; line-height: 1.35; color: color-mix(in srgb, var(--paper) 78%, transparent); }
+.cookie__box { width: 16px; height: 16px; flex: none; margin: 0; accent-color: var(--paper); cursor: inherit; }
+
+/* Three equal tracks: Accept and Decline must be the same size, whatever their word lengths. */
+.cookie__actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cookie__btn {
+  --btn-fill: var(--paper); --btn-ink: var(--ink);
+  font-size: 14px; line-height: 1; white-space: nowrap;
+  color: var(--btn-ink); background: var(--btn-fill);
+  border: 1px solid transparent; border-radius: 999px; padding: 0.72em 0.6em;
+  box-shadow: inset 0 2px 12px rgba(35, 31, 32, 0.14);
+  transition: box-shadow 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.cookie__btn:hover:not(:disabled) { color: var(--btn-ink); box-shadow: inset 0 4px 18px rgba(35, 31, 32, 0.3); }
+.cookie__btn:active:not(:disabled) { box-shadow: inset 0 6px 24px rgba(35, 31, 32, 0.45); }
+.cookie__btn:disabled { opacity: 0.45; cursor: default; }
+/* Preferences/Save only. Never put this on Accept or Decline: the two answers must look the same. */
+.cookie__btn--outline { background: transparent; color: var(--btn-fill); border-color: currentColor; box-shadow: none; }
+.cookie__btn--outline:hover:not(:disabled) { background: var(--btn-fill); color: var(--btn-ink); box-shadow: none; }
+
+/* Phones: a full-width sheet at the foot. The ( . ) badge rides above it on --consent-h, which the
+   banner publishes while it is up, so the booking button never sits under the sheet. */
+@media (max-width: 520px) {
+  .cookie { left: 8px; right: 8px; bottom: 8px; width: auto; }
+}
+@media (max-width: 760px) {
+  .badge { bottom: calc(20px + var(--consent-h, 0px)); }
+}
+
+/* The withdrawal control on /privacy: on paper, so the pills invert. */
+.consent { margin: 8px 0 1.2em; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+.consent .cookie__btn { --btn-fill: var(--ink); --btn-ink: var(--paper); }
+.consent .cookie__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.post-body .consent__state { margin: 0 0 8px; font-size: 17px; }
+.consent__actions { display: flex; gap: 6px; }
+.consent__actions .cookie__btn { padding-inline: 1.2em; }
+.post-body .consent__note { margin: 8px 0 0; font-size: 15px; color: var(--soft); }
 
 @media (hover: none), (pointer: coarse) { .menus__preview { display: none; } }
 
