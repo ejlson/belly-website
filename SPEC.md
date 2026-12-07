@@ -40,7 +40,7 @@ Animations use transform and opacity only, with ease-out curves `cubic-bezier(.2
 - The tester agent and the reviewer agent have run.
 
 ## Out of scope (v1)
-CMS, the shop/cart, analytics, a Cloudinary image CDN, and deployment itself (still to confirm with the owner).
+CMS, the shop/cart, a Cloudinary image CDN, and deployment itself (still to confirm with the owner). Analytics was out of scope for v1; it was added on 7 Dec 2026 behind a cookie banner (see "Cookies and analytics" below).
 
 ## Open content items
 - Hours conflict on the current site. The footer says Wed–Fri 5–11pm; the reservations page says 5–10pm. The footer hours are used.
@@ -156,3 +156,26 @@ Every photo on the site now comes from one document in the shared Studio, **Bell
 
 ### Open items (site photos)
 - A publish doesn't rebuild the site until Belly is deployed with a Cloudflare deploy hook (`HOOK_BELLY` on the relay), and `bellyPhotos` is in the Sanity webhook's filter.
+
+## Cookies and analytics, added 7 Dec 2026
+Google Analytics 4 behind a consent banner, ported from the Maginhawa group site (`lib/consent.ts`, `components/layout/CookieBanner.tsx`, `components/analytics/GoogleTag.tsx` there) in Belly's colours and type.
+
+| Area | Decision |
+|---|---|
+| What | A frosted ink card bottom left (a full-width sheet under 520px): × top left, one line of copy and a "Privacy notice" link, three equal pills Accept / Decline / Preferences. Preferences shows Analytics (unticked) and Marketing (disabled: "Not used on this site…"), and the third pill becomes Save. |
+| Why | GA4 sets cookies, and UK PECR needs consent before they are written. So nothing loads from Google until the visitor accepts: no tag in "denied" mode, no request at all. Accept and Decline look the same and are the same size, because refusing has to be as easy as accepting. |
+| The × | Records no consent. It only notes in sessionStorage (`belly-consent-asked-v1`) that the visitor was asked, so the banner doesn't follow them from page to page; it asks again next visit. |
+| The choice | localStorage `belly-consent-v1`, `{ analytics, marketing, asked }`. Not a cookie, never sent anywhere. Bump the key's version only if the meaning of a purpose changes (everyone is asked again). |
+| Where the ID lives | `GA_ID` in `lib/consent.ts` (`G-L85S7GQELC`). It is a constant, not an env var. |
+| Change the ID | Edit `GA_ID`. The privacy page's `_ga_<id>` cookie name and the cookie clean-up on withdrawal follow it. |
+| Remove GA | Take `<CookieBanner />` and `<GoogleTag />` out of `app/layout.tsx`, remove the "Cookies and analytics" section and the Google line from `app/privacy/page.tsx` (bring back "sets no cookies"), and update its date. |
+| Tag | `components/GoogleTag.tsx`: gtag.js via `next/script` only while analytics is granted. Consent Mode defaults to denied, then updates to granted, then one `config` with `allow_google_signals: false` and `allow_ad_personalization_signals: false`. |
+| Page views | No `page_view` is sent by hand. `config` sends the first one (`send_page_view` left at its default, true), and GA4's Enhanced Measurement setting "Page changes based on browser history events" (on by default) counts client-side navigations. Doing both would count every page twice. A re-grant after a withdrawal on the same page only updates consent and never calls `config` again, so it adds no page view. **If someone turns that Enhanced Measurement setting off in GA, client-side page changes stop being counted** (only the first page of each visit would be). |
+| Withdrawal | `ConsentControl` on `/privacy/` turns analytics off or on. Off sets consent back to denied and Google's `ga-disable-<id>` flag (no further hits that visit), then expires `_ga` and `_ga_<id>` (`clearGaCookies` in `GoogleTag.tsx`: no domain, then `.<host>` and `.<host without www.>`). It only runs if gtag was started in that page, so a consenting visitor's first render (analytics still off until storage is read) never wipes their cookies. |
+| Stacking | Banner z 50: over the ( . ) badge (45) and nav (40), under the booking scrim/panel (60/61) and the intro loader (100). It is hidden while the booking panel is open: `Booking.tsx` sets `data-booking-open` on `<html>` while the panel is open (cleared on close and unmount), and the CSS keys off that, so it works without `:has()`; an `html:has(.panel)` rule is kept too. On phones (≤760px) the badge moves up by `--consent-h`, the banner's `offsetHeight` plus its CSS `bottom` (neither is moved by the `cookie-rise` transform), so it stays above the sheet. |
+| Contrast | Paper text on a 72% ink wash over paper (the worst case) measures 6.31:1; the 78% notes 4.59:1. |
+| Not in it | No marketing tags (Meta, TikTok, Google Ads). Google Signals and ad personalisation are switched off in the `config` call, which backs the privacy page's sentence about them. No CSP or security headers exist on this site, so none were added. |
+
+### Testing
+- `npm test`: `tests/consent.test.ts` (store: read, write, bad record, blocked storage, ×), `tests/cookieBanner.test.tsx` (banner and withdrawal control, jsdom), `tests/googleTag.test.tsx` (nothing without consent, the tag with it, one `config` with signals off and no hand-sent `page_view`, withdrawal and cookie expiry), `tests/booking.test.tsx` (`data-booking-open`), `tests/privacy.test.ts` (no "sets no cookies" claim left; US transfer, 14-month retention, cookie removal stated).
+- By hand: in a private window, check DevTools → Network for no `googletagmanager.com` request before Accept; after Accept, `gtag/js?id=G-L85S7GQELC` loads and `_ga` cookies appear; GA4 Realtime shows the visit, and one page view per client navigation (not two). Turning analytics off on `/privacy/` removes the `_ga` cookies. Decline and the × leave no request and no cookie. Clear `belly-consent-v1` in localStorage to see the banner again.

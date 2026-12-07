@@ -27,11 +27,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isOpen) return;
+    const root = document.documentElement;
+    // Lets CSS outside this provider react (the cookie banner hides), without relying on :has().
+    root.setAttribute("data-booking-open", "");
     getLenis()?.stop();
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
+      root.removeAttribute("data-booking-open");
       window.removeEventListener("keydown", onKey);
       getLenis()?.start();
       returnFocus.current?.focus();

@@ -3,7 +3,9 @@ import { Newsreader } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { BookingProvider } from "@/components/Booking";
+import CookieBanner from "@/components/CookieBanner";
 import Footer from "@/components/Footer";
+import GoogleTag from "@/components/GoogleTag";
 import Loader from "@/components/Loader";
 import { INTRO_KEY } from "@/lib/intro";
 import Nav from "@/components/Nav";
@@ -64,6 +66,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <main id="main">{children}</main>
             <Footer />
           </BookingProvider>
+          {/* Outside the provider so the booking panel's inert wrapper doesn't take the banner with it. */}
+          <CookieBanner />
+          <GoogleTag />
         </MotionConfig>
       </body>
     </html>
