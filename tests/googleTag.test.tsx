@@ -130,7 +130,6 @@ describe("GoogleTag", () => {
     const written = set.mock.calls.map((c) => c[0]);
     for (const name of gaCookieNames()) {
       expect(written).toContain(`${name}=; Max-Age=0; path=/`);
-      expect(written).toContain(`${name}=; Max-Age=0; path=/; domain=.${location.hostname}`);
     }
   });
 
@@ -140,7 +139,7 @@ describe("GoogleTag", () => {
     expect(set).not.toHaveBeenCalled();
   });
 
-  it("clearGaCookies covers _ga, the _ga_<id> cookie, the host and the host without www.", () => {
+  it("clearGaCookies covers _ga, the _ga_<id> cookie, the host and its parent domain", () => {
     expect(gaCookieNames()).toEqual(["_ga", `_ga_${GA_ID.replace(/^G-/, "")}`]);
     vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, hostname: "www.example.com" } as Location);
     const set = vi.spyOn(document, "cookie", "set");
@@ -154,5 +153,16 @@ describe("GoogleTag", () => {
       `_ga_${GA_ID.replace(/^G-/, "")}=; Max-Age=0; path=/; domain=.www.example.com`,
       `_ga_${GA_ID.replace(/^G-/, "")}=; Max-Age=0; path=/; domain=.example.com`,
     ]);
+  });
+
+  it("clearGaCookies also covers every parent domain of a deeper host, as a workers.dev preview has", () => {
+    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, hostname: "belly.rough-pine.workers.dev" } as Location);
+    const set = vi.spyOn(document, "cookie", "set");
+    clearGaCookies();
+    const written = set.mock.calls.map((c) => c[0]);
+    for (const d of ["belly.rough-pine.workers.dev", "rough-pine.workers.dev", "workers.dev"]) {
+      expect(written).toContain(`_ga=; Max-Age=0; path=/; domain=.${d}`);
+    }
+    expect(written).not.toContain("_ga=; Max-Age=0; path=/; domain=.dev");
   });
 });

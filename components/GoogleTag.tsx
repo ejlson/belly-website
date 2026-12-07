@@ -59,11 +59,12 @@ export function gaCookieNames(): string[] {
 
 /**
  * Expires the GA cookies for this site. GA writes them on the widest domain it can, so each is
- * expired with no domain, then on `.<hostname>` and on `.<hostname without www.>`.
+ * expired with no domain, then on the hostname and every parent domain (the browser ignores the
+ * ones it could never have set).
  */
 export function clearGaCookies(): void {
-  const host = window.location.hostname;
-  const domains = Array.from(new Set([host, host.replace(/^www\./, "")]));
+  const parts = window.location.hostname.split(".");
+  const domains = parts.slice(0, -1).map((_, i) => parts.slice(i).join("."));
   for (const name of gaCookieNames()) {
     document.cookie = `${name}=; Max-Age=0; path=/`;
     for (const d of domains) document.cookie = `${name}=; Max-Age=0; path=/; domain=.${d}`;
